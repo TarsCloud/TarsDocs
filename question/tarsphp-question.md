@@ -28,3 +28,4 @@
 
 请务必安装phptars扩展 如果使用server，请务必安装swoole扩展
 
+使用 .tars 时参见 [Composer 配置与统一编译器](../dev/tarsphp/Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

@@ -669,3 +669,5 @@ prx
   })
   .then(success, error);
 ```
+
+使用预编译工具生成 JS 或 TS，参见 [tars2node 兼容模式](tars2node.md)。

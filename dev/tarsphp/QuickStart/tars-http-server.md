@@ -215,3 +215,5 @@ namespacePrefix是对应代码的命名空间,这里是`HttpServer\servant`,这�
 13. 完成代码开发后,在src目录下执行 composer run-script deploy 会自动进行代码打包
 14. 将打包好的代码,上传到tars平台,并进行发布
 15. 休息,休息一下
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

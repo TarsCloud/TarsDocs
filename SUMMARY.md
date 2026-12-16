@@ -9,6 +9,10 @@
 - [简介](base/tars-intro.md)
 - [基础概念](base/tars-concept.md)
 - [基础通信协议 Tars](base/tars-protocol.md)
+- [统一 IDL 编译器（预览）](dev/tarsc.md)
+- [迁移与回退（预览）](dev/tarsc-migration.md)
+- [Java、Kotlin 和 Rust 共用 tarsc（预览）](dev/tarsc-jvm-rust.md)
+- [C#、Swift、Objective-C 和独立工具（预览）](dev/tarsc-other-tools.md)
 - [统一通信协议 Tup](base/tars-tup.md)
 - [开发模式介绍](base/README.md)
 - [模板配置](base/tars-template.md)
@@ -52,7 +56,7 @@
   - [第三方服务管理](pro/tars-other-service.md)
   - [数据产生和管理机制](pro/tars-data.md)
   - [密码重置](pro/tars-pwd.md)
-  - [TarsPython介绍](pro/tars-python.md)
+  - [TarsPython 平台发布](pro/tars-python.md)
 
 ## 框架关键特性 <span id="important"></span>
 
@@ -68,6 +72,7 @@
 
 - [编译](dev/tarscpp/tars-compiler.md)
 - [快速开发入门](dev/tarscpp/tarscpp.md)
+- [TarsCpp 使用统一编译器（预览）](dev/tarscpp/tarsc.md)
 - [使用指南](dev/tarscpp/tars-guide.md)
 - [开发规范](dev/tarscpp/tars-spec.md)
 - [服务线程说明文档](dev/tarscpp/tars-server-thread.md)
@@ -102,6 +107,8 @@
   - [tars java 压测代码 ](dev/tarsjava/stress-testing.md)
 
 ## TarsGo <span id="TarsGo"></span>
+
+- [Go 统一编译器（预览）](dev/tarsgo/tarsc.md)
 
 - [基本介绍](dev/tarsgo/README.md)
 - [快速开始](dev/tarsgo/tarsgo.md)
@@ -163,6 +170,35 @@
 - [@tars/node-agent](dev/tars.js/tars-node-agent.md)
 - [@tars/winston-tars](dev/tars.js/tars-winston-tars.md)
 - [tars2node](dev/tars.js/tars2node.md)
+
+## TarsPython <span id="TarsPython"></span>
+
+- [基本介绍](dev/tarspython/README.md)
+- [环境搭建与安装](dev/tarspython/install.md)
+- [Hello World](hello-world/tarspython.md)
+- [快速开发入门](dev/tarspython/tarspython.md)
+- [IDL 与代码生成（预览）](dev/tarspython/tarsc.md)
+- [服务端开发](dev/tarspython/server.md)
+- [客户端开发](dev/tarspython/client.md)
+- [配置与服务治理](dev/tarspython/config.md)
+- [打包与发布](dev/tarspython/deploy.md)
+- [使用示例](demo/tarspython/README.md)
+- [常见问题](dev/tarspython/faq.md)
+
+## TarsRust（实验性） <span id="TarsRust"></span>
+
+- [基本介绍](dev/tarsrust/README.md)
+- [环境搭建与安装](dev/tarsrust/install.md)
+- [Hello World](hello-world/tarsrust.md)
+- [快速开发入门](dev/tarsrust/tarsrust.md)
+- [IDL 与代码生成（预览）](dev/tarsrust/tarsc.md)
+- [服务端开发](dev/tarsrust/server.md)
+- [客户端开发](dev/tarsrust/client.md)
+- [配置与服务治理](dev/tarsrust/config.md)
+- [编译与测试部署](dev/tarsrust/deploy.md)
+- [跨语言互通](dev/tarsrust/interop.md)
+- [使用示例](demo/tarsrust/README.md)
+- [常见问题](dev/tarsrust/faq.md)
 
 ## K8SFramework <span id="k8s"></span>
 

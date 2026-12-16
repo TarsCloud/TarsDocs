@@ -30,4 +30,6 @@ http协议服务，项目初始化完毕后可直接运行 `npm run upload` 将�
 
 tars协议服务，需要先转换tars协议文件，实现业务逻辑后运行  `npm run upload` 发布至Tars平台。  
 
-非本工具脚手架创建的项目，可在根目录下运行 `nodetools upload` 来自动打包发布，也可以自行编辑package.json中的script来使用此工具。  
+非本工具脚手架创建的项目，可在根目录下运行 `nodetools upload` 来自动打包发布，也可以自行编辑package.json中的script来使用此工具。
+
+使用预编译工具生成 JS 或 TS，参见 [tars2node 兼容模式](tars2node.md)。

@@ -260,3 +260,5 @@ php ../src/vendor/phptars/tars2php/src/tars2php.php ./tarsclient.proto.php
 14. 将打包好的代码,上传到tars平台,并进行发布
 
 15. 如果你想要试用自己的fd存储和删除, 请实现component文件夹下的FdStore接口。
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

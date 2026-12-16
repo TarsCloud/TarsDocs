@@ -835,3 +835,5 @@ func ZipkinClientFilter() tars.ClientFilter {
 服务端也会注册一个 filter，主要功能就是从 request 包体的 status 提取调用链的上下文，以这个作为父 span，进行调用信息的记录。
 
 详细代码参见 TarsGo/tars/plugin/zipkintracing 完整的 zipkin tracing 的客户端和服务端例子，详见 TarsGo/examples 下面的 ZipkinTraceClient 和 ZipkinTraceServer
+
+参见 [Go 统一编译器预览指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。

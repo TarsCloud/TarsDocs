@@ -135,3 +135,5 @@ cmake .. -DTARS_WEB_HOST=http://xxx.xxx.xxx.xxx:3000
 参考[基础概念](../../base/tars-concept.md)
 
 **注意, 你也可以并行用GoLand这类IDE工具来管理代码**
+
+参见 [Go 统一编译器预览指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。

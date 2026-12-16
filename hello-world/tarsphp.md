@@ -561,3 +561,5 @@ return array(
 欢迎大家加入 TarsDoc 论坛一起探讨在 Tars 使用过程中遇到的问题和新的体会，共建和谐社区
 
 [论坛传送门](https://bbs.tarsdoc.com/forum.php)
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../dev/tarsphp/Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

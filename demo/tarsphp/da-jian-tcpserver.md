@@ -194,3 +194,5 @@ home-api 指的是 interface 文件对应的 namespace 名称和类名 home-clas
 4. 如果需要进行其他的 tars 服务调用,请参考 tars-client 模块的文档
 5. 完成代码开发后,在 src 目录下执行 composer run-script deploy 会自动进行代码打包
 6. 将打包好的代码,上传到 tars 平台,并进行发布
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../../dev/tarsphp/Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

@@ -332,3 +332,4 @@ Tars.server.getServant(process.env.TARS_CONFIG).forEach(function (config){
 Tars.server.getServant解析模板配置文件后返回的config就是各个Adapter配置节中的属性，开发者可以根据其中的endpoint属性来监听端口。  
 此时这个服务就启动了两个Obj，在两个端口上实现了两种不同的协议。
 
+使用预编译工具生成 JS 或 TS，参见 [tars2node 兼容模式](../dev/tars.js/tars2node.md)。

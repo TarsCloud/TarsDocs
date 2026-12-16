@@ -55,3 +55,5 @@ tarslog组件可以通过增加ElasticSearchHandler来实现到elk的日志输�
 >PHP Fatal error:  Class 'TARS_Struct' not found in /usr/local/app/tars/tarsnode/data/PHPTest.PHPServer/bin/src/vendor/phptars/tars-report/src/ServerInfo.php on line 5
 
 >Fatal error: Uncaught Error: Class 'TUPAPI' not found in D:\www\tars-client\tests\vendor\phptars\tars-registry\src\client\TUPAPIWrapperRegistry.php:369
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

@@ -1,5 +1,8 @@
 # TarsCpp 编译
 
+> [TarsCpp 使用统一编译器（预览）](tarsc.md)
+
+
 ## 1. 概述
 
 使用TarsCpp实现服务之前, 需要先编译TarsCpp代码, 如果你是通过源码编译和安装的框架(TarsFramework), 那么TarsCpp应该已经被编译过.
@@ -112,4 +115,4 @@ cmake --build . --config release --target install
 
 ## 5 实现业务服务
 
-完成TarsCpp以后, 你可以基于TarsCpp编译出来头文件和lib库实现自己的业务服务了, [请参考](../hello-world/tarscpp.md)
+完成TarsCpp以后, 你可以基于TarsCpp编译出来头文件和lib库实现自己的业务服务了, [请参考](../../hello-world/tarscpp.md)

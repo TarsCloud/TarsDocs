@@ -1,5 +1,7 @@
 # Hello World
 
+如需先在本机直连验证 RPC，可直接运行 [Python Hello World](tarspython.md) 或 [Rust Hello World（实验性）](tarsrust.md)。以下介绍通过管理平台部署服务的流程。
+
 ## 管理系统
 
 用户登录成功后，会进入Tars管理系统，如下图

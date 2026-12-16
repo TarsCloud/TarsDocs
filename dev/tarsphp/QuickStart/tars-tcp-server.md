@@ -207,3 +207,5 @@ home-class指的是实现文件对应的namespace名称和类名
 14. 完成代码开发后,在src目录下执行 composer run-script deploy 会自动进行代码打包
 
 15. 将打包好的代码,上传到tars平台,并进行发布
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

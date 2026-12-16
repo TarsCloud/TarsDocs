@@ -1,5 +1,8 @@
 # TarsJava 快速入门
 
+> 使用 TarsJava 2.0 Gradle 构建时，请参阅 [Java、Kotlin 和 Rust 共用 tarsc（预览）](../dev/tarsc-jvm-rust.md)。
+
+
 ## 服务开发
 
 ### 接口文件定义

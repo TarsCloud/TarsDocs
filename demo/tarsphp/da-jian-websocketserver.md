@@ -242,3 +242,5 @@ php ../src/vendor/phptars/tars2php/src/tars2php.php ./tarsclient.proto.php
 2. 完成代码开发后,在 src 目录下执行 composer run-script deploy 会自动进行代码打包
 3. 将打包好的代码,上传到 tars 平台,并进行发布
 4. 如果你想要试用自己的 fd 存储和删除, 请实现 component 文件夹下的 FdStore 接口。
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../../dev/tarsphp/Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。

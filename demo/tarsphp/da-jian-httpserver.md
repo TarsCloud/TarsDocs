@@ -189,3 +189,5 @@ namespaceName 为业务实际使用的 namespaceName,必须与 composer.json 中
 8. 完成代码开发后,在 src 目录下执行 composer run-script deploy 会自动进行代码打包
 9. 将打包好的代码,上传到 tars 平台,并进行发布
 10. 休息,休息一下
+
+使用 .tars 时参见 [Composer 配置与统一编译器](../../dev/tarsphp/Framework/tars2php.md)。Protobuf 仍使用 proto2php.php。
