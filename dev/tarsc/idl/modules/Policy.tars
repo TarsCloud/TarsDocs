@@ -1,0 +1,11 @@
+#include "Common.tars"
+
+module Policy {
+    enum State { DRAFT = 10, READY = 20 };
+    const State LOCAL = READY;
+    const Common::State EXTERNAL = Common::State::READY;
+
+    struct Options {
+        0 optional Common::State initial = Common::State::READY;
+    };
+};

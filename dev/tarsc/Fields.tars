@@ -1,0 +1,16 @@
+module Sample {
+    struct Fields {
+        0 require bool enabled;
+        1 require byte b;
+        2 require short s;
+        3 require int n;
+        4 require long big;
+        5 require float ratio;
+        6 require double cost;
+        7 require string title;
+        8 require vector<byte> data;
+        9 require unsigned byte ub;
+        10 require unsigned short us;
+        11 require unsigned int ui;
+    };
+};

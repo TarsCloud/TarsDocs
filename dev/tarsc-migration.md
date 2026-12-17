@@ -1,6 +1,6 @@
 # 统一编译器迁移与回退（预览）
 
-已迁移的 SDK 源码使用 tarsc.lock 锁定 1.0.0。请保留历史工具、项目锁文件、SDK、wheel 和原文档链接。编译器同版本源码中的 docs/migration.zh.md、CHANGELOG.zh.md 和 docs/release-notes.zh.md 列出命令对照、变更和测试边界。
+已迁移的 SDK 使用 tarsc.lock 锁定编译器，具体版本以项目中的锁文件为准。请保留历史工具、项目锁文件、SDK、wheel 和原文档链接。编译器同版本源码中的 docs/migration.zh.md、CHANGELOG.zh.md 和 docs/release-notes.zh.md 列出命令对照、变更和测试边界。
 
 ## 先验证一个项目
 

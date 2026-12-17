@@ -1,0 +1,9 @@
+#include "account/AccountTypes.tars"
+#include "common/Money.tars"
+module Orders {
+    struct Purchase {
+        0 require long orderId;
+        1 require Accounts::Buyer buyer;
+        2 require Finance::Money total;
+    };
+};

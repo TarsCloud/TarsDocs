@@ -1,0 +1,6 @@
+module Accounts {
+    struct Buyer {
+        0 require long id;
+        1 require string name;
+    };
+};

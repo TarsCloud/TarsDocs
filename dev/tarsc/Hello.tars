@@ -1,0 +1,13 @@
+module TestApp
+{
+    struct User
+    {
+        0 require int no;
+        1 require string name;
+    };
+
+    interface Hello
+    {
+        string hello(int no, string name);
+    };
+};

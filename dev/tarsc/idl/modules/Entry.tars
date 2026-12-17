@@ -1,0 +1,9 @@
+#include "account/Types.tars"
+#include "order/Types.tars"
+
+module Entry {
+    struct Line {
+        0 require Account::User buyer;
+        1 require Sales::Item item;
+    };
+};

@@ -1,0 +1,7 @@
+#include "Base.tars"
+module Shared {
+    struct User {
+        0 require long id;
+        1 require Base::Meta meta;
+    };
+};

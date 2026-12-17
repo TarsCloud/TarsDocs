@@ -1,0 +1,6 @@
+module Finance {
+    struct Money {
+        0 require long cents;
+        1 require string currency;
+    };
+};

@@ -1,0 +1,6 @@
+#include "shared/Base.tars"
+module Projection {
+    struct Trace {
+        0 require Base::Meta meta;
+    };
+};

@@ -1,0 +1,6 @@
+module Status {
+    enum ResultCode {
+        SUCCESS = 0,
+        REJECTED = 1
+    };
+};

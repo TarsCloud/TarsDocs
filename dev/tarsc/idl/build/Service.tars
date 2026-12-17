@@ -1,0 +1,6 @@
+#include "App.tars"
+module Billing {
+    interface Service {
+        int submit(Invoice invoice);
+    };
+};

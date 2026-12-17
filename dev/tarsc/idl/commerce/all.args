@@ -1,0 +1,5 @@
+-I idl/commerce
+@idl/commerce/common/inputs.args
+@idl/commerce/account/inputs.args
+@idl/commerce/order/inputs.args
+@idl/commerce/payment/inputs.args

@@ -1,0 +1,12 @@
+#include "Buyer.tars"
+module Shop {
+    enum State { CREATED = 0, PAID = 1 };
+    struct OrderInfo {
+        0 require long id;
+        1 require Accounts::Buyer buyer;
+        2 require long amountCents;
+        3 optional State state = CREATED;
+        4 optional map<string, string> attrs;
+    };
+    key[OrderInfo, id];
+};

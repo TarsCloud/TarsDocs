@@ -1,0 +1,6 @@
+module Rates {
+    const int FEE = 33;
+    struct Charge {
+        0 require int cents;
+    };
+};

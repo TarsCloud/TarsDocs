@@ -1,0 +1,20 @@
+module Demo
+{
+    enum UserStatus { NORMAL = 0, DISABLED = 1 };
+
+    struct UserInfo
+    {
+        0 require long id;
+        1 require string name;
+        2 optional UserStatus status = NORMAL;
+        3 optional vector<string> tags;
+        4 optional map<string, string> attrs;
+    };
+
+    interface UserService
+    {
+        int getUser(long id, out UserInfo user);
+        int getUsers(vector<long> ids, out vector<UserInfo> users);
+        int updateUser(UserInfo user);
+    };
+};

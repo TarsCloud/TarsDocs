@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.18)
+project(hello_model LANGUAGES CXX)
+find_program(TARSC_EXECUTABLE tarsc REQUIRED)
+set(TARSCPP_INSTALL "" CACHE PATH "TarsCpp installation prefix")
+if(NOT EXISTS "${TARSCPP_INSTALL}/include/servant/Servant.h")
+    message(FATAL_ERROR "Set TARSCPP_INSTALL to a TarsCpp installation prefix")
+endif()
+set(gen "${CMAKE_CURRENT_BINARY_DIR}/gen")
+set(idl "${CMAKE_CURRENT_SOURCE_DIR}/Hello.tars")
+add_custom_command(OUTPUT "${gen}/Hello.h"
+    COMMAND "${TARSC_EXECUTABLE}" "--cpp_out=${gen}" "${idl}"
+    DEPENDS "${idl}" "${TARSC_EXECUTABLE}" VERBATIM)
+add_library(model OBJECT model.cpp "${gen}/Hello.h")
+target_compile_features(model PRIVATE cxx_std_17)
+target_include_directories(model PRIVATE "${gen}" "${TARSCPP_INSTALL}/include")

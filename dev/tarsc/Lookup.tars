@@ -1,0 +1,17 @@
+module Store {
+    const int NOT_FOUND = -2;
+    enum State { CREATED = 0, PAID = 1 };
+
+    struct Order {
+        0 require long id;
+        1 require long amountCents;
+        2 optional State state = CREATED;
+        3 optional vector<string> labels;
+        4 optional map<string, string> attrs;
+    };
+    key[Order, id];
+
+    interface Lookup {
+        int find(routekey long id, out Order order);
+    };
+};

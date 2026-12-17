@@ -1,0 +1,20 @@
+module Sample {
+    const long BIG = 9007199254740993;
+    const long COPY = BIG;
+    const string TEXT = "你好\n\"Tars\"\\demo\t!";
+    const int LIMIT = 20;
+    const bool ENABLED = true;
+    const float RATE = 1.25;
+    const double COST = 2.5;
+
+    struct Settings {
+        0 require long id = COPY;
+        1 require long flag = 0x2A;
+        2 optional string label = TEXT;
+        3 optional int limit = LIMIT;
+        4 optional bool enabled = ENABLED;
+        5 optional float rate = RATE;
+        6 optional double cost = COST;
+        7 optional string note = "";
+    };
+};

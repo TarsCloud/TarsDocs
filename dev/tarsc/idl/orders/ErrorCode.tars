@@ -1,0 +1,6 @@
+module Errors {
+    const int OK = 0;
+    const int INVALID_ARGUMENT = -1;
+    const int NOT_FOUND = -2;
+    const int ALREADY_EXISTS = -3;
+};

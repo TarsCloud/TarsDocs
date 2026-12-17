@@ -1,0 +1,9 @@
+#include "common/RequestMeta.tars"
+#include "common/ResultCode.tars"
+#include "payment/PaymentTypes.tars"
+#include "order/OrderTypes.tars"
+module Payments {
+    interface PaymentService {
+        Status::ResultCode settle(Shared::RequestMeta meta, Orders::Purchase purchase, out Receipt receipt);
+    };
+};

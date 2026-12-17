@@ -1,0 +1,6 @@
+module Store {
+    const int PER_PAGE = 10;
+    struct Item {
+        0 require int id;
+    };
+};

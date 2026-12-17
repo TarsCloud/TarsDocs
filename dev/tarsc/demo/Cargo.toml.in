@@ -1,0 +1,12 @@
+[package]
+name = "hello-client"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+async-trait = "0.1"
+tokio = { version = "1", features = ["full"] }
+tars-core = { path = "@RUST@/tars-core" }
+tars-protocol = { path = "@RUST@/tars-protocol" }
+tars-rpc = { path = "@RUST@/tars-rpc" }
+tars-transport = { path = "@RUST@/tars-transport" }

@@ -1,0 +1,6 @@
+module Common {
+    enum State { CREATED = 11, READY = 21 };
+    struct User {
+        0 require int id;
+    };
+};

@@ -1,0 +1,9 @@
+#include "Service.tars"
+
+module Client {
+    struct Snapshot {
+        0 require App::Job current;
+        1 require App::Batch pending;
+        2 optional App::State state = App::State::CLOSED;
+    };
+};

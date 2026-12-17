@@ -1,0 +1,5 @@
+module Base {
+    struct Meta {
+        0 require string traceId;
+    };
+};

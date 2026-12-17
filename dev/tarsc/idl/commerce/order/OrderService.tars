@@ -1,0 +1,8 @@
+#include "common/RequestMeta.tars"
+#include "common/ResultCode.tars"
+#include "order/OrderTypes.tars"
+module Orders {
+    interface OrderService {
+        Status::ResultCode submit(Shared::RequestMeta meta, Purchase purchase);
+    };
+};

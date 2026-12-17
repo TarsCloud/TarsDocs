@@ -1,0 +1,6 @@
+module Common {
+    struct Page {
+        0 require int offset;
+        1 require int limit;
+    };
+};

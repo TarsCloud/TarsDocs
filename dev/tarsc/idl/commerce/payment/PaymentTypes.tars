@@ -1,0 +1,8 @@
+#include "order/OrderTypes.tars"
+#include "common/Money.tars"
+module Payments {
+    struct Receipt {
+        0 require Orders::Purchase purchase;
+        1 require Finance::Money paid;
+    };
+};

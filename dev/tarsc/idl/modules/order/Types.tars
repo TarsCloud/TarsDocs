@@ -1,0 +1,5 @@
+module Sales {
+    struct Item {
+        0 require string name;
+    };
+};

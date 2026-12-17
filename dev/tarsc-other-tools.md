@@ -52,8 +52,8 @@ bash test/compat/p6/compare.sh /path/to/old/tools build/compat/bin
 | 旧命令 | 处理方式 |
 | --- | --- |
 | `tars2c --dir=gen Sample.tars` | Go 版 `tarsc --c_out=gen Sample.tars` 生成 Sample.c 和 Sample.h。使用 Tars_c.h 和 Tars_c.c，支持 --header、--include 和 --check-default=false |
-| `tars2android --dir=gen Sample.tars` | 使用 Go 版 tarsc 生成 Android Java 结构体、枚举、常量和 TUP 编解码。默认包为 prx.Demo。需要 Android RPC 的项目请保留旧 SDK |
-| `tars2case --json Sample.tars` 或 `tars2case --web Sample.tars` | 已验证默认 .case、JSON 用例和 Web 用例输出，保留旧工具 |
+| `tars2android --dir=gen Sample.tars` | 使用 Go 版 tarsc 生成 Android Java 结构体、枚举、常量和 TUP 编解码。默认包为 prx.Demo。[client 模式](tarsc/others.md)支持直连和 Future，依赖旧 Agent 的工程需保留旧 SDK 或迁移 |
+| `tars2case --json Sample.tars` 或 `tars2case --web Sample.tars` | 1.1.0-dev 和 1.1.0-dev.2 可用 [case 子命令](tarsc/tools.md)，1.0.0 仍需保留旧工具 |
 | `tarsmerge --out=merged.tars Box.tars` | P10 保留命令，内部使用 `tarsc merge --out=merged.tars Box.tars` |
 | `tars2cs` 和 `tars2oc` | Go 版 tarsc 按类型生成编解码，分别依赖 Tup.Tars 和 TarsObjectV2.h。均不生成 RPC |
 | `tools/tars2php` | 旧 C++ 工具和纯 PHP 运行库已移除。Composer 与普通 CLI 均使用 phptars 的 `TARS_Struct`。普通模式将接口和代理写到同一文件，客户端需配置服务名 |

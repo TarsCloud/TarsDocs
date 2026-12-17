@@ -1,0 +1,8 @@
+module Exact {
+    struct Key {
+        0 require long id;
+    };
+    interface Lookup {
+        int echoKey(Key input, out Key result);
+    };
+};

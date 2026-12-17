@@ -1,0 +1,11 @@
+#include "App.tars"
+
+module App {
+    struct Batch {
+        0 require vector<Job> jobs;
+    };
+
+    interface Service {
+        State next(State state, out Job job);
+    };
+};

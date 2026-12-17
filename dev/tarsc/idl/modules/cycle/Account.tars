@@ -1,0 +1,7 @@
+#include "Model.tars"
+
+module Accounts {
+    struct User {
+        0 require App::Job job;
+    };
+};

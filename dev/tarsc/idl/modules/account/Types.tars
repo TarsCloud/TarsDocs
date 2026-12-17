@@ -1,0 +1,5 @@
+module Account {
+    struct User {
+        0 require int id;
+    };
+};

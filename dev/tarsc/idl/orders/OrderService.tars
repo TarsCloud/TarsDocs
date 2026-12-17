@@ -1,0 +1,10 @@
+#include "Base.tars"
+#include "ErrorCode.tars"
+#include "Order.tars"
+module Orders {
+    interface OrderService {
+        int createOrder(Shop::OrderInfo order);
+        int getOrder(routekey long id, out Shop::OrderInfo order);
+        int getOrders(vector<long> ids, Common::Page page, out vector<Shop::OrderInfo> orders);
+    };
+};

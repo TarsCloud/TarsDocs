@@ -1,0 +1,7 @@
+#include "Account.tars"
+
+module App {
+    interface Service {
+        int lookup(int uid, out Accounts::User user);
+    };
+};

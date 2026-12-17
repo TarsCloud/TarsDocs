@@ -1,0 +1,8 @@
+#include "common/RequestMeta.tars"
+#include "common/ResultCode.tars"
+#include "account/AccountTypes.tars"
+module Accounts {
+    interface AccountService {
+        Status::ResultCode getBuyer(Shared::RequestMeta meta, long buyerId, out Buyer buyer);
+    };
+};

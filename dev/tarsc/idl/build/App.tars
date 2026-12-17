@@ -1,0 +1,6 @@
+#include "Rates.tars"
+module Billing {
+    struct Invoice {
+        0 require Rates::Charge charge;
+    };
+};

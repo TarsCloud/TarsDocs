@@ -1,0 +1,9 @@
+#include "Model.tars"
+
+module Store {
+    const int STATUS = 21;
+    struct Page {
+        0 require Item item;
+        1 optional int count = PER_PAGE;
+    };
+};

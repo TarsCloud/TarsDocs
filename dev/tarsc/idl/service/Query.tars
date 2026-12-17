@@ -1,0 +1,6 @@
+#include "User.tars"
+module QueryApp {
+    interface Query {
+        int find(long id, out Shared::User user);
+    };
+};

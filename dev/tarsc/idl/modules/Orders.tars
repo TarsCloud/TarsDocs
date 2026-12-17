@@ -1,0 +1,20 @@
+#include "Common.tars"
+
+module Orders {
+    enum State { OPEN = 10, READY = 20 };
+    struct User {
+        0 require string name;
+    };
+
+    struct Pair {
+        0 require User local;
+        1 require Common::User external;
+        2 optional State current = READY;
+        3 optional Common::State other = Common::State::READY;
+        4 optional vector<Common::User> reviewers;
+    };
+
+    interface Directory {
+        Common::User lookup(User local);
+    };
+};

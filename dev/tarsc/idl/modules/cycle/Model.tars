@@ -1,0 +1,5 @@
+module App {
+    struct Job {
+        0 require int id;
+    };
+};

@@ -1,0 +1,5 @@
+-I idl/orders
+"--cpp_out=gen/order headers"
+idl/orders/Base.tars idl/orders/ErrorCode.tars
+idl/orders/Buyer.tars idl/orders/Order.tars
+idl/orders/OrderService.tars

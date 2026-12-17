@@ -1,0 +1,5 @@
+module Shared {
+    struct RequestMeta {
+        0 require string traceId;
+    };
+};

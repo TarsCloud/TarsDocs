@@ -1,0 +1,15 @@
+#include "App.tars"
+#include "Service.tars"
+#include "Client.tars"
+
+module Gateway {
+    struct Queue {
+        0 require Client::Snapshot snapshot;
+        1 optional vector<App::Job> jobs;
+        2 optional map<string, App::Batch> groups;
+    };
+
+    interface Lookup {
+        App::State get(int id, out App::Job job);
+    };
+};
