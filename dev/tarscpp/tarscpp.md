@@ -37,7 +37,7 @@ make -j4
 
 ### tars 接口文件
 
-定义 tars 接口文件的语法和使用，参见 [tars_tup](../base/tars-tup.md)
+接口文件定义方法、参数和返回值，语法见[编写 IDL](../tarsc/idl.md)。
 
 如下：
 

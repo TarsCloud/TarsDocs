@@ -22,7 +22,7 @@ Tars.js提供了 [脚手架和自动发布工具](https://github.com/tars-node/n
 - 初始化 npm init
 - 安装依赖 npm install @tars/rpc
 ### 编写tars协议文件  
-首先参照[tars协议语言文档]()编写协议文件，规定主被调双方通信的数据结构和调用接口。本例实现一个简单的 Hello.tars：  
+按[编写 IDL](../tarsc/idl.md)中的语法定义调用双方共享的数据结构和方法。下面以 `Hello.tars` 为例。
 ```
 module Hello
 {

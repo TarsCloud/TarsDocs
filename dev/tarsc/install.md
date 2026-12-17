@@ -1,12 +1,11 @@
-# 安装 tarsc
+# 安装与升级
 
-[怎样选择手动安装、SDK 锁定版本和源码调试](versions.md)
+先执行 `tarsc --version`。已有可用版本就可以直接进入[五分钟上手](quickstart.md)。
 
-先在运行编译命令的机器上执行 `tarsc --version`。已有项目提供 `tarsc.lock` 和安装脚本时，优先使用项目指定的版本。独立试用可以从源码构建，或使用团队提供的预编译包。
+- **第一次安装**。根据系统选择下方一种方式。安装后执行 `tarsc --list-langs`，确认包含目标语言。
+- **已有项目**。如果项目提供 `tarsc.lock` 和安装脚本，使用[项目锁定的版本](#使用项目锁定的版本)。升级前先查[版本差异](versions.md)。
 
 ## 选择安装渠道
-
-有项目锁时按锁文件安装。只想试用稳定版时可从 [v1.0.0 发布页](https://github.com/TarsCloud/protoc/releases/tag/v1.0.0) 获取平台 ZIP、校验清单和安装脚本。要使用手册中的 `case` 选项和 [C++ 路由状态写入](routing.md)，请按项目锁使用 `1.1.0-dev.2`。直接 go build 会采用源码中的默认版本字符串，不能只用这个字符串判断安装包是否符合项目锁。
 
 ### macOS 或 Linux 使用 Homebrew
 
@@ -37,7 +36,7 @@ tarsc --version
 
 ### 核对 ZIP
 
-以 v1.0.0 为例，Linux x86_64 下载 linux-amd64，Apple Silicon 选择 darwin-arm64。在同一发布页取得 SHA256SUMS，对比文件名及完整的 64 位十六进制摘要。任选与系统匹配的一条命令。
+在[发行页](https://github.com/TarsCloud/protoc/releases)下载宿主机对应的压缩包和校验清单。以 [v1.0.0](https://github.com/TarsCloud/protoc/releases/tag/v1.0.0) 为例，Linux x86_64 下载 linux-amd64，Apple Silicon 选择 darwin-arm64。在同一发布页取得 SHA256SUMS，对比文件名及完整的 64 位十六进制摘要。任选与系统匹配的一条命令。
 
 ```sh
 sha256sum tarsc-v1.0.0-linux-amd64.zip
@@ -52,7 +51,9 @@ Get-FileHash .\tarsc-v1.0.0-windows-amd64.zip -Algorithm SHA256
 
 ## 从源码构建
 
-需要 Go 1.21 或更高版本。在 Tars 总仓库进入 `protoc` 子目录，或单独检出 [编译器源码](https://github.com/TarsCloud/protoc) 中与项目匹配的版本。以下命令在含 `cmd/tarsc` 和 `go.mod` 的目录执行。
+使用 `case` 或 [C++ 路由状态写入](routing.md)前，先按[版本表](versions.md)确认支持。直接用 Go 构建时会采用源码默认版本字符串，项目锁还需核对摘要。
+
+需要 Go 1.21 或更高版本。在 Tars 总仓库进入 `protoc` 子目录，或单独检出 [编译器源码](https://github.com/TarsCloud/protoc) 中与项目匹配的版本。要复现本指南中的当前源码行为，可在新目录执行 `git clone https://github.com/TarsCloud/protoc.git && git -C protoc checkout --detach ef70e0959007e8a25d085f779890f00a8b4ceeba`，进入 protoc 后用 `git rev-parse --short HEAD` 确认提交前缀为 ef70e09。以下命令在含 `cmd/tarsc` 和 `go.mod` 的目录执行。
 
 Linux、macOS：
 

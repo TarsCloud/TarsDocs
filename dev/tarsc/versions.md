@@ -1,4 +1,6 @@
-# 编译器版本与 SDK 锁文件
+# 版本管理与回退
+
+只想运行 Hello，按[安装与升级](install.md)准备独立编译器即可。接入已有 SDK 时，以项目的 `tarsc.lock` 和配套安装脚本为准。需要 Android、Swift、C 或 Objective-C 运行库时，见[平台源码与依赖](#从空目录准备移动端和-c-运行库)。
 
 ## 我应该使用哪个 tarsc？
 
@@ -17,9 +19,19 @@
 | 4bc5b09 | 1.1.0-dev | 2.0.0 | Gradle、摘要校验与独立 Maven 编译 |
 | 947bfac | 1.1.0-dev.2 | 2.0.0 | Gradle、摘要校验、独立 Maven 编译和订单 RPC |
 
-预览版 ZIP 可能只在团队内部提供。若默认下载渠道没有该版本，请向维护者取得与锁文件同批的 ZIP，按下节离线安装。源码直接 go build 显示的 2.0.0-dev 不能替代这些锁定程序。
+开发版 ZIP 可能只在团队内部提供。若默认下载渠道没有该版本，请向维护者取得与锁文件同批的 ZIP，按下节离线安装。源码直接 go build 显示的 2.0.0-dev 不能替代这些锁定程序。
 
 对于本手册中直接以 `tarsc` 开头的命令，若希望复用已经构建的 TARSC_DEMO，可在当前终端运行 `export PATH="$(dirname "$TARSC_DEMO"):$PATH"`（文件名需为 tarsc），再用 `command -v tarsc` 确认路径。这个操作会影响后续普通命令。只想切换单条命令时，把开头的 `tarsc` 换成 `"$TARSC_DEMO"` 即可。
+
+## 手册使用的版本
+
+基础 Hello 可以使用 `1.0.0`。SDK 示例以 `1.1.0-dev.2`（f289ab1）为基准。源码版增加了字段编号、RPC 参数上限和 JVM 参数槽位检查，旧版可能在目标语言编译时才报告错误。
+
+**先判断手里的工程属于哪一种。** 普通 SDK 发布包或公开分支可能仍带旧生成器。先在下表对应目录检查 tarsc.lock 和 scripts/install-tarsc.sh，两者齐全才执行锁定流程。两者都没有时保留该 SDK 自带的构建任务，新 IDL 可用[独立 CLI](getting-started.md)在空目录生成并对照运行库编译。只有一个时先恢复同一提交的完整文件。独立安装编译器不会补齐 SDK 的构建插件或运行库。
+
+较早的构建可能缺少以下两处修复。005a573 起 Windows 输入和输出可跨盘，ef70e09 起 C++ 内置协议复用旧头保护宏。需要这些行为时从包含相应提交的源码构建，不能只看 --version。
+
+**先区分源码标签、发布包和项目锁。** 本手册的当前源码基线为 [v1.1.0](https://github.com/TarsCloud/protoc/tree/ef70e0959007e8a25d085f779890f00a8b4ceeba)（ef70e09）。下载二进制前到[发行页](https://github.com/TarsCloud/protoc/releases)确认宿主机 ZIP 与摘要均已提供。已锁定的项目只接受匹配的构建，同名版本或相同的语言列表都不能替代摘要校验。
 
 ## 换版本前要重新验证什么
 
@@ -34,7 +46,7 @@
 
 ## 在哪里查 SDK 的锁
 
-下表以 Tars 总仓库根目录为起点。本次检出的四个 SDK 均锁定 `1.1.0-dev.2`，其编译器提交为 `f289ab1`。其他检出请打开对应锁文件确认。SDK 安装脚本会下载或复用匹配的缓存，附加 `--resolve` 只打印本地匹配程序的路径。
+下表以 Tars 总仓库根目录为起点。本次检出的七处 SDK 工具链均锁定 `1.1.0-dev.2`，其编译器提交为 `f289ab1`。其他检出请打开对应锁文件确认。SDK 安装脚本会下载或复用匹配的缓存，附加 `--resolve` 只打印本地匹配程序的路径。
 
 | SDK | 锁文件 | 本地检查 |
 | --- | --- | --- |
@@ -42,12 +54,17 @@
 | Java、Kotlin、Android | `java/tarsc.lock` | `sh java/scripts/install-tarsc.sh --resolve` |
 | Go 的 tars2go 启动器 | `go/tars/tools/tars2go/tarsc.lock` | `sh go/tars/tools/tars2go/scripts/install-tarsc.sh --resolve` |
 | Rust | `rust/tarsc.lock` | `sh rust/scripts/install-tarsc.sh --resolve` |
+| Node.js、TypeScript 脚手架 | `nodejs/nodetools-cli/tarsc.lock` | `sh nodejs/nodetools-cli/scripts/install-tarsc.sh --resolve` |
+| PHP Composer 生成器 | `php/tars2php/tarsc.lock` | `sh php/tars2php/scripts/install-tarsc.sh --resolve` |
+| Python 源码入口 | `python/tarscpp/tarsc.lock` | `sh python/tarscpp/scripts/install-tarsc.sh --resolve` |
+
+上表是源码工作区路径。已安装的 npm 包、Composer 包和 wheel 请使用包内的脚本和锁，不能假定全局 PATH 上的程序符合要求。先运行对应脚本安装，再加 --resolve 确认本地路径。缓存为空且发布页没有锁定版本时，请从维护者取得与锁匹配的宿主机 ZIP，给安装脚本传 --assets 和 ZIP 所在目录。
 
 团队发布时请同时记录二进制摘要和提交。`1.0.0` 可用于 Hello 示例，但没有本手册演示的 [case 子命令](tools.md)。对 C++ 染色有要求时请核对[代理生成结果](routing.md)。同样的 IDL 能编译通过，也可能有不同的运行时行为。
 
 ## 选择版本前先看这几个差异
 
-| 功能 | 1.0.0 | 1.1.0-dev.2 | 含字段编号修复的工作区源码 |
+| 功能 | 1.0.0 | 1.1.0-dev.2 | v1.1.0 源码（ef70e09） |
 | --- | --- | --- | --- |
 | Hello 生成 | 支持 | 支持 | 支持 |
 | case 与 tars2case | 不支持 | 支持 | 支持 |
@@ -56,6 +73,8 @@
 | RPC 方法超过 255 个参数 | 可能生成不可用的代码 | 同左 | 含参数检查的版本在生成前报错 |
 | struct 字段编号 256 | 可以生成，后续可能失败 | 同左 | 在语义检查时报错 |
 | 结构体只使用 255 时的 free 输出 | 可能包含 256-max | 包含 256-max | 只列出 0-254 |
+
+升级到 v1.1.0 源码时，在空目录重新生成全部入口。重点检查[传递依赖的文件主名、跨批次来源](multi-file.md)、[字段名与生成方法冲突](naming.md)和[多团队描述合并](multi-team.md)。先用业务代码编译和解码旧数据，再切换发布目录。回退时一起恢复锁文件、SDK 和生成物。
 
 字段范围见[编号上限](idl.md)。源码包可能沿用相同的默认版本号，请同时记录编译器提交和程序摘要。检查字段修复是否生效时可用只含 `255 require int id;` 的结构体观察空闲范围。升级过程中不要把新编译器直接覆盖到旧版本缓存。
 
@@ -148,3 +167,39 @@ share 需要当前程序与锁匹配，或缓存中已有匹配程序。它打�
 指定版本安装、检查更新和更新锁文件都需要可信的发布签名公钥。直接从源码构建的程序可能没有内置发布公钥。若出现 `configure a trusted Ed25519 TARSC_PUBLIC_KEY`，请向发布维护者核对公钥，按要求将 32 字节公钥的十六进制表示设置到 TARSC_PUBLIC_KEY，或使用项目提供的可信安装包。
 
 联网维护时，先用 `tarsc check-update` 查看当前版本和最新稳定版。`tarsc upgrade` 更新用户托管版本。`tarsc update-lock --lock tarsc.lock` 修改项目锁文件，执行前保留旧锁，执行后对比提交、平台清单和摘要，验证生成结果再随工程提交。升级用户工具与更新项目锁是两项独立操作。离线构建设置 TARSC_OFFLINE=1，缺少资源时补齐缓存或指定 --assets。
+
+## 如何回退
+
+1. 升级前保存编译器包、项目锁、SDK 版本、生成参数和上次通过验证的 IDL。
+2. 若生成结果、编译或调用异常，恢复同一批锁和工具，检查 PATH 及 `TARSC_EXECUTABLE`、`TARSC_BIN` 是否仍指向新程序。
+3. 在空目录重新生成并编译，复测失败用例和新旧两端互调。旧工具的恢复步骤见[迁移指南](migration.md#回退)。
+
+## 从空目录准备移动端和 C 运行库
+
+先按[获取示例](getting-started.md)准备 docs、go、protoc。在同一父目录执行 `export TARS_ROOT="$PWD"` 和 `export PATH="$TARS_ROOT/protoc:$PATH"`。编译器能生成文件并不代表对应 SDK 已安装。
+
+| 用途 | 已核对的公开源码 | 本手册工程用到的运行库 |
+| --- | --- | --- |
+| Android TCP 客户端 | [TarsJava 6792788](https://github.com/TarsCloud/TarsJava/tree/6792788f1b955aa57d2ca4ab3452988fd89e5d00) 缺少 tars-android、tars-codec | TarsJava 947bfac 的两个 2.0.0 JAR，可由[离线 ZIP 或 Maven Local](../tarsandroid/install.md)取得 |
+| Swift | [TarsTup 0ee48ea](https://github.com/TarsCloud/TarsTup/tree/0ee48eae9ca7321e81991a8222e57d6e7c07906d) 缺少 tup-swift | [Codable](others.md) 仅需 Foundation。二进制需要 TarsTup 29c605b 的 tup-swift |
+| C、Objective-C | 同一公开 TarsTup 提供 tup-c 和 JceObjectV2.h | C 旧版需[显式设置 char 符号](../tarsc-runtime/c.md)。[Objective-C](../tarsios/migration.md) 的 TarsObjectV2.h 来自 29c605b |
+
+**仅有公开源码时**，可在空的 tup 路径检出以下版本，先运行 C、Swift 模型和 Objective-C 模型。此组合无法运行 Android TCP 或 TarsKit 二进制示例。
+
+```sh
+git clone https://github.com/TarsCloud/TarsTup.git tup
+git -C tup checkout --detach 0ee48eae9ca7321e81991a8222e57d6e7c07906d
+```
+
+**有配套源码时**，从 SDK 提供方取得包含以下提交的 Git 仓库或导出的源码包。这里的两个开发提交尚未在上述公开分支提供，不能直接对公开检出执行 checkout。将 JAVA_SOURCE 和 TUP_SOURCE 设为有这些提交的本地仓库绝对路径。在另一个空目录执行以下命令，可避免带入已有构建产物。已拿到带目录前缀的配套源码包时，可在空目录依次执行 `tar -xzf TarsJava-947bfac.tar.gz` 和 `tar -xzf TarsTup-29c605b.tar.gz`，设置 TARS_ROOT 为该目录，跳过以下导出命令。只需要一种 SDK 时只准备对应目录。
+
+```sh
+export TARS_ROOT="$PWD"
+mkdir java tup
+git -C "$JAVA_SOURCE" archive 947bfac60af8901fa7bde7bf1c5a411cae7dff97 | tar -xf - -C java
+git -C "$TUP_SOURCE" archive 29c605b36229c91c90cbd3cd6f1a6fb13799a55b | tar -xf - -C tup
+test -f java/tars-android/build.gradle.kts
+test -f tup/tup-swift/Package.swift
+```
+
+若把 SDK 放在单独的目录，运行 Go 服务时还需将 TARSGO_DIR 指向 TarsGo 根目录，TARSC_DEMO 指向宿主机编译器绝对路径。

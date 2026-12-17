@@ -1,6 +1,10 @@
-# 从零写一份 .tars 接口
+# 编写 IDL
 
-假设需要根据订单编号查询订单。先确定三个问题：请求由谁提供哪些参数，返回值表示什么，成功时还需要带回什么数据。下面的文件可直接保存为 [Lookup.tars](Lookup.tars)。
+在 [Hello](quickstart.md) 里，`module` 定义命名空间，`struct` 描述数据，`interface` 声明可调用的方法。模块、结构体和接口的右花括号后都要加分号。注释可用 `//` 或 `/* ... */`。
+
+## 基本语法
+
+下面用单文件 [Lookup.tars](Lookup.tars) 展示订单查询。它包含订单结构、状态枚举和一个查询方法。复制到空目录即可生成代码。
 
 ```cpp
 module Store {
@@ -30,7 +34,7 @@ tarsc --cpp_out=gen/cpp Lookup.tars
 tarsc --print_free_tags Lookup.tars
 ```
 
-Go 生成 `gen/go/store/Lookup.go`，C++ 生成 `gen/cpp/Lookup.h`。在 Go 中准备一个 `store.Order`，把它的地址交给 `proxy.Find(42, &order)`。先判断 err，再判断业务码，成功才读取 order。本例约定 0 表示成功，NOT_FOUND 表示查无此单。生成代码不会自动实现查询逻辑，完整实现见[订单项目](orders.md)。
+Go 生成 `gen/go/store/Lookup.go`，C++ 生成 `gen/cpp/Lookup.h`。在 Go 中准备一个 `store.Order`，把它的地址交给 `proxy.Find(42, &order)`。先判断 err，再判断业务码，成功才读取 order。本例约定 0 表示成功，NOT_FOUND 表示查无此单。生成后还需自己实现查询逻辑。[订单项目](orders.md)展示了怎样用多文件定义实现同类业务。
 
 ## 怎样设计字段
 
@@ -58,26 +62,11 @@ Go 生成 `gen/go/store/Lookup.go`，C++ 生成 `gen/cpp/Lookup.h`。在 Go 中�
 
 ## 接口与参数
 
-方法写作 `返回类型 方法名(参数列表);`，无业务返回值用 void。普通参数从客户端传给服务端，out 表示服务端回填结果。二进制 RPC 以参数位置分配字段编号，插入、删除或交换参数可能破坏兼容性。编号 0 留给返回值，输入和 out 一起按声明顺序从 1 编号，最多 255 个。例如 find 的 id 占 1，order 占 2。即使返回 void，首个参数仍用 1。
-
-`1.1.0-dev.2` 可能接受 256 个参数，生成的 Go 代码会在 WriteInt32 或 ReadInt32 处因编号不能表示为 byte 而编译失败。含参数上限检查的新版源码在生成前报告 `maximum is 255 including out parameters`。实际设计优先使用请求和响应结构体，将新增内容作为可选字段追加。已上线的长参数方法应保留原签名，另加一个接收结构体的新方法。
-
-`key[Order, id]` 和参数前的 routekey 作用不同，见[排序键和路由键](routing.md)。模块、结构体和接口的右花括号后保留分号。可用 `//` 和 `/* ... */` 写注释。
+`find` 的 `id` 由客户端传入，服务端把订单写入 `out Order order`，并返回业务码。参数按位置编号，已发布方法不要交换参数顺序。详见[参数编号、排序键和路由键](routing.md)。
 
 ### Java、Kotlin 和 Android 的方法参数限制
 
-255 是二进制协议的参数编号上限。还要保证每个生成方法的 JVM 参数槽位不超过 255。实例方法的接收者占一槽，long 和 double 各占两槽，引用类型各占一槽。同步 out 用 Holder，回调会把 out 值展开。还要计算上下文、回调参数，以及 Kotlin 挂起函数的 continuation 和默认参数等。
-
-以 `int many(long p0, long p1, ...);` 为例，以下各行假定所有参数都是输入 long。省略号只用于说明。
-
-| 生成方式 | 此签名最多可声明的 long 参数 |
-| --- | --- |
-| Java 默认代理 | 126 |
-| Java 仅生成 servant | 127 |
-| Kotlin 默认代理，开启协程 | 123 |
-| Android 启用 client | 126 |
-
-例如 128 个 long 输入仅显式参数已占 256 槽。含 JVM 检查的源码会在生成时报告 `JVM parameter slots`，旧版本可能到 javac 才提示参数过多。混合参数、out 和返回值会改变计算结果。优先把相关字段合并到请求或响应结构体，并在目标 SDK 上实际编译所有生成文件。
+生成方法还受 JVM 参数槽位限制。长参数列表优先改用请求结构体，具体上限见[各生成方式对照表](routing.md#参数编号与上限)。
 
 ## 将定义拆到多个文件
 
@@ -85,7 +74,7 @@ Go 生成 `gen/go/store/Lookup.go`，C++ 生成 `gen/cpp/Lookup.h`。在 Go 中�
 
 ## 旧版 IDL 迁移前检查
 
-[基础协议](../../base/tars-protocol.md)还描述了历史工具支持的语法。下表以 tarsc 1.0.0 和 1.1.0-dev.2 的 C++ 生成结果为准。
+迁移数组和指针时，同时检查生成代码和[二进制字段格式](../../base/tars-protocol.md#字段编码)。下表以 tarsc 1.0.0 和 1.1.0-dev.2 的 C++ 生成结果为准。
 
 | struct 内的写法 | 实际行为 | 迁移建议 |
 | --- | --- | --- |

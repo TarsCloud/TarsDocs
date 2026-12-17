@@ -94,7 +94,7 @@ HelloServer.h HelloServer.cpp Hello.tars HelloImp.h HelloImp.cpp CMakeLists
 
 ### 5.1.2. tars接口文件
 
-定义tars接口文件的语法和使用，参见tars_tup.md。
+接口文件定义方法、参数和返回值，语法见[编写 IDL](../../dev/tarsc/idl.md)。
 
 如下：
 

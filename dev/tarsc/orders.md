@@ -1,4 +1,8 @@
-# 订单查询实战：一个 Go 服务和四种客户端
+# 多语言订单实战
+
+[Order.tars](idl/orders/Order.tars) 定义 `Shop::OrderInfo`，包含买家、金额、状态和扩展属性。[OrderService.tars](idl/orders/OrderService.tars) 引用该结构并声明创建、查询和分页方法。它们是[单文件订单查询](idl.md)的扩展示例，模块和方法名不同，不要混用生成物。
+
+开始前先看[多语言接口设计](design.md)，确认编号范围和金额单位。
 
 先用 Go 创建订单，再任选 C++、Java 或 TypeScript 查询同一笔数据。示例只在内存保存订单，不连接数据库。停掉占用 10000、10002 的 Hello 示例，保持订单服务运行到最后一步。
 

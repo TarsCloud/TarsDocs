@@ -473,7 +473,7 @@ module SayHelloTafServiceServant
 };
 ```
 
-- 关于 tars 文件的编写方式请前往[相关文档](../../kai-fa/tars_protocol.md)查看
+- 接口定义和字段类型请参阅[编写 IDL](../dev/tarsc/idl.md)。
 - 执行`cd scripts && ./tars2php.sh` 生成 tars 相关代码
 
 8. 实现 tars 接口，创建`src/impl/SayHello.php`

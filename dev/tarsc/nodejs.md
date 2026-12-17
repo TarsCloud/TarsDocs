@@ -1,37 +1,12 @@
-# Node.js：用 @tars 生成客户端和服务端
+# Node.js 使用指南
 
-## 直接运行完整示例
+## 环境准备
 
-先按[环境准备](demo/README.md)配置运行时。以下命令在 `docs/dev/tarsc` 执行。两组测试分别运行，切换前请停止之前的服务。
-
-| 目标 | 终端一 | 终端二 | 预期结果 |
-| --- | --- | --- | --- |
-| 验证[客户端](demo/client.cjs) | `bash demo/run.sh server` | `bash demo/run.sh node` | Hello, Tars 42 |
-| 验证[服务端](demo/hello_server.cjs) | `bash demo/run.sh node-server` | `bash demo/run.sh go` | Hello, Tars 42 |
-
-客户端同时生成 [Hello.tars](Hello.tars) 和 [UserService.tars](UserService.tars)，验证字符串返回值和[结构体输出参数](types.md)。下文单独使用 Hello 展示接入现有项目的关键代码。其他生成选项见[参数表](options.md)。
-
-## 用户编号超过安全整数范围怎么办
-
-在当前源码的 string 模式下，导出的 long 常量也是十进制字符串。可直接运行[默认值示例](defaults.md)。
-
-在业务入口保留原始十进制字符串。当前源码的二进制写入会拒绝越界、带小数点或指数的直接 long 字段，旧锁定版需要自行校验。范围和适用条件见[字段校验](types.md)。
-
-`getUser(long id)` 和 `getUsers(vector<long> ids)` 的入参在 JS 运行时用 number 表示。发送端从字符串解析业务编号前先检查范围。比如把 9007199254740993 转成 number 会得到 9007199254740992，事后再转回字符串无法恢复原值。
-
-[完整示例](demo/README.md)的客户端和服务端都使用 `long_type=string`，因此 UserInfo.id 是十进制字符串。这个选项只覆盖结构体的直接 long 字段。服务端还会用 Number.isSafeInteger 检查独立参数和列表中的每一项，遇到超出范围的值整次返回 -2，调用方应忽略 out。-2 是此示例约定的业务码。
-
-需要支持完整 int64 时，请直接运行[无损编号示例](demo/README.md)。新方法把请求和响应的编号都放在 [Key 结构体](Exact.tars) 中，保持原有方法签名不变。
-
-## 实现 UserService
-
-[完整服务端](demo/hello_server.cjs)在 10000 提供 HelloObj，在 10001 提供 UserObj。getUser 调用 `current.sendResponse(0, user)`，第一个值是业务码，后续值按 out 顺序传入。getUsers 填充生成器提供的 users 容器。每个请求只发送一次响应。示例用两个 BindAdapterOption 分别绑定对象。
-
-终端二执行 `bash demo/run.sh go`。客户端查询多个编号，检查批量查询的逆序、重复编号和空列表，再提交普通姓名、带中文和特殊字符的姓名及空姓名。updateUser 只校验输入，返回 0 或 -1，不写数据库。成功时打印 `Hello, Tars 42`。同一客户端也可用于[其他语言的实现](demo/README.md)。
+[安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要 Node.js、`@tars/rpc` 和 `@tars/stream`。下面的命令为客户端和服务端分别生成文件。
 
 ## 在已有项目中生成代码
 
-在包含 [Hello.tars](Hello.tars) 的 Node.js 项目中执行。已有项目沿用锁定的 `@tars/rpc` 和 `@tars/stream`。新项目可用 `npm install @tars/rpc@2.0.17 @tars/stream@2.1.2` 安装依赖。
+已有项目沿用锁定的依赖。新项目可执行 `npm install @tars/rpc@2.0.17 @tars/stream@2.1.2`。
 
 ```sh
 tarsc --node_out=runtime=tars,client=true:gen/client Hello.tars
@@ -98,6 +73,35 @@ proxy.hello(1, "Tars")
 
 预期输出 `Hello, Tars`。这里用 process.exit 结束一次性命令行示例，常驻服务应由应用管理连接和进程生命周期。返回值在 `response.return`，out 参数在 `response.arguments`。旧脚本可用 `tarsc --compat=tars2node --client --dir=gen/client Hello.tars`。
 
+## 直接运行完整示例
+
+先按[环境准备](demo/README.md)配置运行时。以下命令在 `docs/dev/tarsc` 执行。两组测试分别运行，切换前请停止之前的服务。
+
+| 目标 | 终端一 | 终端二 | 预期结果 |
+| --- | --- | --- | --- |
+| 验证[客户端](demo/client.cjs) | `bash demo/run.sh server` | `bash demo/run.sh node` | Hello, Tars 42 |
+| 验证[服务端](demo/hello_server.cjs) | `bash demo/run.sh node-server` | `bash demo/run.sh go` | Hello, Tars 42 |
+
+脚本同时处理 [Hello.tars](Hello.tars) 和 [UserService.tars](UserService.tars)，验证字符串返回值和[结构体输出参数](types.md)。
+
+## 实现 UserService
+
+[完整服务端](demo/hello_server.cjs)在 10000 提供 HelloObj，在 10001 提供 UserObj。getUser 调用 `current.sendResponse(0, user)`，第一个值是业务码，后续值按 out 顺序传入。getUsers 填充生成器提供的 users 容器。每个请求只发送一次响应。示例用两个 BindAdapterOption 分别绑定对象。
+
+批量查询和更新的预期结果见[Go 客户端检查项](demo/README.md#换用其他语言实现服务端)。
+
+## 用户编号超过安全整数范围怎么办
+
+在当前源码的 string 模式下，导出的 long 常量也是十进制字符串。可直接运行[默认值示例](defaults.md)。
+
+在业务入口保留原始十进制字符串。当前源码的二进制写入会拒绝越界、带小数点或指数的直接 long 字段，旧锁定版需要自行校验。范围和适用条件见[字段校验](types.md)。
+
+`getUser(long id)` 和 `getUsers(vector<long> ids)` 的入参在 JS 运行时用 number 表示。发送端从字符串解析业务编号前先检查范围。比如把 9007199254740993 转成 number 会得到 9007199254740992，事后再转回字符串无法恢复原值。
+
+[完整示例](demo/README.md)的客户端和服务端都使用 `long_type=string`，因此 UserInfo.id 是十进制字符串。这个选项只覆盖结构体的直接 long 字段。服务端还会用 Number.isSafeInteger 检查独立参数和列表中的每一项，遇到超出范围的值整次返回 -2，调用方应忽略 out。-2 是此示例约定的业务码。
+
+需要支持完整 int64 时，请直接运行[无损编号示例](demo/README.md)。新方法把请求和响应的编号都放在 [Key 结构体](Exact.tars) 中，保持原有方法签名不变。
+
 ## 配置 npm 脚本
 
 在与 Hello.tars 同级的 package.json 中合并以下 scripts，再执行 `npm run generate`。用项目中锁定的编译器生成，避免手工维护代理文件。
@@ -112,3 +116,9 @@ proxy.hello(1, "Tars")
 ```
 
 只生成公共类型时用 `--node_out=runtime=tars:gen/types`，得到 HelloTars.js。客户端需要声明文件时用 `--node_out=runtime=tars,client=true,dts=true:gen/client`。新增方法后对比空目录中新生成的 HelloImp.js 与已有实现，补齐缺少的方法。已有的实现模板会被保留。
+
+## 接入共享 IDL
+
+同一组模型和代理使用相同的 long_type。从[多文件构建](multi-file.md)核对输入和生成目录，再按[命名规则](naming.md)检查冲突。团队独立发版时参考[订单与支付工程](commerce.md)和[版本锁定与回滚](multi-team.md)。
+
+[生成选项](options.md) · [工程构建](build.md) · [常见问题](faq.md)

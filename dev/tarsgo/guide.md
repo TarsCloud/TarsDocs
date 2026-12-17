@@ -3,7 +3,7 @@
 
 #### **tars协议**
 
-有关 tars 协议的更多详细信息, 请查看 [Tars协议](../../base/tars-protocol.md)
+接口文件的语法见[编写 IDL](../tarsc/idl.md)。需要分析请求和响应报文时，参见 [Tars 二进制协议](../../base/tars-protocol.md)。
 
 ```text
 module TestApp

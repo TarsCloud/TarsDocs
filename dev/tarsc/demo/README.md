@@ -1,6 +1,6 @@
-# 本机运行 Hello 和 UserService
+# 运行服务端与客户端
 
-基础示例使用两个服务对象。表中的十种客户端先调用 `hello(1, "Tars")`，再调用 `getUser(42, out user)`，检查业务返回码、编号和姓名。预期输出 `Hello, Tars 42`。不需要 TarsWeb、数据库或注册中心。
+客户端先调用 `hello(1, "Tars")`，再调用 `getUser(42, out user)`，检查业务返回码、编号和姓名。预期输出 `Hello, Tars 42`。不需要 TarsWeb、数据库或注册中心。各组示例共用本机端口 10000、10001 和 10002。同一时间只启动一组服务，切换前停止上一组。若连接被关闭，先确认端口上的服务对象与本例匹配。
 
 没有完整工作区时先看[获取子模块和独立项目接入](../getting-started.md)。建议先用两个终端跑通 Go 服务和客户端，再切换到项目使用的语言。
 
@@ -45,6 +45,8 @@ bash docs/dev/tarsc/demo/run.sh go
 
 ## 准备运行时
 
+> 使用下文的锁定工具前，先按[版本选择](../versions.md)核对 SDK 或已安装包。只有包含 tarsc.lock 和配套安装脚本的版本才能执行 --resolve。旧版请沿用原构建入口，或单独生成后检查运行库兼容性。
+
 以下示例假定当前目录为 `docs/dev/tarsc`，路径含空格时保留引号。只需执行对应语言的小节。
 
 ### C++
@@ -53,7 +55,7 @@ bash docs/dev/tarsc/demo/run.sh go
 
 ### Java、Kotlin 和 Android
 
-配置 JDK 21 的 JAVA_HOME，在总仓库 java 子模块构建运行库。Kotlin 还需要 kotlinc，测试使用 2.2.20。若编译器不在 PATH，设置 KOTLINC 的绝对路径。
+以下命令要求 java 检出中同时有 gradlew、tarsc.lock、tars-android 和 tars-codec。若缺少模块，请选择包含这些模块的检出，只有 JAR 时可直接配置下文的类路径。配置 JDK 21 的 JAVA_HOME，在总仓库 java 子模块构建运行库。Kotlin 还需要 kotlinc，测试使用 2.2.20。若编译器不在 PATH，设置 KOTLINC 的绝对路径。
 
 ```sh
 (
@@ -66,7 +68,7 @@ bash docs/dev/tarsc/demo/run.sh go
 )
 ```
 
-Java 和 Kotlin 默认加载 installDist 的 lib 目录，使用其他构建时可提供以冒号分隔的完整 TARSJAVA_CP。Android 示例使用 tars-android 和 tars-codec 的 2.0.0 JAR。其他版本用 TARS_ANDROID_CP 指定两个 JAR 的完整类路径。遇到摘要不匹配请查看[SDK 锁定版本](../versions.md)。这里仅在 JVM 上测试，设备接入还需配置网络访问权限和可达的主机地址。
+Java 和 Kotlin 默认加载 installDist 的 lib 目录，使用其他构建时可提供以冒号分隔的完整 TARSJAVA_CP。Android 示例使用 tars-android 和 tars-codec 的 2.0.0 JAR。其他版本用 TARS_ANDROID_CP 指定两个 JAR 的完整类路径。遇到摘要不匹配请查看[SDK 锁定版本](../versions.md)。本脚本运行 JVM 客户端。安装 APK 前还需配置网络权限和服务地址，参见[Android 接入](../../tarsandroid/quickstart.md)。
 
 ### Node.js 和 TypeScript
 
@@ -102,11 +104,13 @@ Python 应正常退出，PHP 应显示 8 和两个 true。非默认解释器通�
 
 ## 无需启动服务的示例
 
+需要把代码加入业务工程时，参见 [CMake](../../tarsc-runtime/c.md)、[.NET 8](../../tarscsharp/quickstart.md)、[SwiftPM](../../tarsios/swift.md) 和 [Xcode](../../tarsios/objc.md)。
+
 以下四项只使用 [Hello.tars](../Hello.tars)，成功均打印 `1 Tars`。它们的检查范围各不相同。
 
 | 命令 | 环境和验证内容 |
 | --- | --- |
-| `bash demo/run.sh c` | [C99 与 tup-c](check.c)，写入二进制再读回 |
+| `bash demo/run.sh c` | [C99 与 tup-c](check.c)，将 1 编码再读回。旧版 TUP C 请看[负数兼容](../../tarsc-runtime/c.md) |
 | `bash demo/run.sh csharp` | [Mono 和 Roslyn](Check.cs)，二进制往返及进程内代理分发。可用 CSC_EXE 指定 csc.exe |
 | `bash demo/run.sh swift` | [Swift 和 Foundation](main.swift)，Codable JSON 往返 |
 | `bash demo/run.sh objc` | [macOS Clang、Foundation 和 ARC](main.m)，创建对象并检查属性 |
@@ -131,7 +135,7 @@ Python 应正常退出，PHP 应显示 8 和两个 true。非默认解释器通�
 
 如需核对 UserService 服务端返回的语言标记，可在示例目录执行 `TARS_EXPECT_LANG=node bash demo/run.sh go`。这里假定对端是 Node.js 服务端，其他示例按服务端改用 go、cpp、java、kotlin、typescript、python、php 或 rust。这个标记便于发现连错示例进程的情况。
 
-[Go 客户端](client.go)会核对单个用户和列表中每一项的编号、姓名、状态、标签及语言属性。试用时也可以传入逆序或重复编号，返回顺序应与输入一致。空列表应返回成功，空姓名更新返回 -1。所有服务用示例数据，updateUser 只校验输入。C++ 和 Python 使用 [dual.conf](dual.conf)。PHP 需要 php/tars-server 和 phptars，CLI 双接口示例在空闲 120 秒后退出，不提供生产环境的并发调度。
+[Go 客户端](client.go)会核对单个用户和列表中每一项的编号、姓名、状态、标签及语言属性。批量查询会检查逆序、重复编号和空列表，返回顺序应与输入一致。更新时还会提交普通姓名、带中文和特殊字符的姓名及空姓名。有效输入返回 0，空姓名返回 -1。所有服务用示例数据，updateUser 只校验输入。C++ 和 Python 使用 [dual.conf](dual.conf)。PHP 需要 php/tars-server 和 phptars，CLI 双接口示例在空闲 120 秒后退出，不提供生产环境的并发调度。
 
 仅调用 Hello 时可用 `bash demo/run.sh go-hello`，输出 `Hello, Tars`。PHP 还保留只处理一次请求的 [php-hello](hello_server.php)，请单独启动 `bash demo/run.sh php-hello` 配合 go-hello。C++、Java、Kotlin、Node.js、TypeScript、Python 原先的 -hello 服务端命令现在是相应 -server 的别名，也会占用 10001。切换前用 Ctrl+C 停止前一个服务。
 

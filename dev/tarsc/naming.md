@@ -15,6 +15,8 @@
 
 业务缩写统一一种拼写，例如全仓库使用 HttpClient。不要同时创建 HTTPClient 和 HttpClient。文件名还要避开连字符、空格和额外的点。带空格的输出目录可以整体加引号。
 
+原生 Go 还会拒绝以点或下划线开头以及带测试、平台后缀的文件，如 `_common.tars`、`job_test.tars`、`job_linux.tars`、`job_arm64.tars`。Python 保留 `__init__.py`。重命名时同步修改 include、输入清单、按逻辑名选择的描述条目和业务导入。在新目录生成并编译，防止旧文件掩盖缺失依赖。
+
 ## 按语言检查生成结果
 
 | 语言 | 例子与验收方法 |
@@ -30,7 +32,7 @@
 | [Node.js](nodejs.md) | 模型文件 PaymentTypesTars.js，接口文件 PaymentServiceProxy.js。通过 Payments 访问模型 |
 | [TypeScript](typescript.md) | 对应文件后缀为 .ts。两步生成均使用相同的 long_type，编译后实际加载代理 |
 | [C#](others.md) | Payments.Receipt 归入 Payments 命名空间，检查属性名转换后是否重叠，并保留一份 TarsCodec.cs |
-| [Swift](others.md) | models_only,namespaced 下使用 Payments_Receipt，将所有依赖模型一起编译 |
+| [Swift](others.md) | models_only,namespaced 下使用 Payments_Receipt，将所有依赖模型一起编译。codec_only 同名类型需[不同 Target](../tarsios/modules.md) |
 | [Objective-C](others.md) | 模型名 PaymentsReceipt。模块和类型直接拼接，避免 Pay + State 与 PayS + tate 这类边界歧义 |
 
 ### Rust 文件怎样挂载
@@ -49,7 +51,7 @@ HTTPClient 转为 http_client，HTTP2Client 转为 http2_client，XMLParser 转�
 ## 编译器会检查哪些问题
 
 - 同一次生成的目标路径按忽略大小写的规则检查，包括 ZIP、JAR 内的文件、外部清单和描述文件。即使部署机使用大小写敏感的文件系统，也不要依赖文件名大小写区分产物。跨命令交付仍建议使用独立空目录。
-- C 和 C++ 的保护宏使用语言标识，以及由文件主名和模块名序列计算的摘要。不要在业务代码中引用生成的保护宏。不同目录的同名头文件仍需改名或隔离。
+- C 和 C++ 的保护宏使用语言标识，以及由文件主名和模块名序列计算的摘要。从 ef70e09 起，C++ 在仅有 tars 模块且主名为 AdminF、AuthF、BaseF、ConfigF、EndpointF、LogF、NodeF、NotifyF、PropertyF、QueryF、RequestF、StatF 之一时沿用 SDK 的旧宏（如 __BASEF_H_），业务模块同名文件仍用摘要。不要在业务代码中引用生成的保护宏。不同目录的同名头文件仍需改名或隔离。
 - Go 原生生成器检查包名和特殊文件后缀。Python 检查导入路径中的关键字。检查范围不包含所有语言、所有运行时符号和业务已有类型，仍要实际编译和加载。
 - 以 [多文件工程](multi-file.md) 和[团队交付](multi-team.md)为例，发布前检查独立构建、合并构建和下游应用三个环节。仅看生成文件数量无法判断类型有没有被遮蔽。
 

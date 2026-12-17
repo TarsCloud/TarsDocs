@@ -26,6 +26,10 @@ TARS 是腾讯从 2008 年到今天一直在使用的后台逻辑层的统一应
 
 Tars 详细介绍参见 [目录](SUMMARY.md)。
 
+## 用一份 IDL 生成多语言代码
+
+用 [tarsc](dev/tarsc.md) 将一份 `.tars` 文件生成多种语言的代码。第一次使用可按[五分钟上手](dev/tarsc/quickstart.md)生成 Hello。已有项目可直接查[各语言命令](dev/tarsc/README.md)、[工程接入](dev/tarsc/practice.md)或[旧工具迁移](dev/tarsc/migration.md)。
+
 如果是国内用户, 可以使用 [http://doc.tarsyun.com](http://doc.tarsyun.com) 来访问文档
 
 ## 支持平台 <span id="chapter-2"></span>

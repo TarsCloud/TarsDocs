@@ -1,25 +1,10 @@
-# Kotlin：生成数据类和协程调用接口
+# Kotlin 使用指南
 
-## 直接运行完整示例
+## 环境准备
 
-先按[环境准备](demo/README.md)配置运行时。以下命令在 `docs/dev/tarsc` 执行。两组测试分别运行，切换前请停止之前的服务。
-
-| 目标 | 终端一 | 终端二 | 预期结果 |
-| --- | --- | --- | --- |
-| 验证[客户端](demo/Client.kt) | `bash demo/run.sh server` | `bash demo/run.sh kotlin` | Hello, Tars 42 |
-| 验证[服务端](demo/HelloServer.kt) | `bash demo/run.sh kotlin-server` | `bash demo/run.sh go` | Hello, Tars 42 |
-
-客户端同时生成 [Hello.tars](Hello.tars) 和 [UserService.tars](UserService.tars)，验证字符串返回值和[结构体输出参数](types.md)。下文单独使用 Hello 展示接入现有项目的关键代码。其他生成选项见[参数表](options.md)。
-
-## 实现 UserService
-
-[完整服务端](demo/HelloServer.kt)在 10000 提供 HelloObj，在 10001 提供 UserObj。getUsers 使用 Holder 包装 MutableList，调用 ids.map 后先转为可变列表，再赋给 users.value。两个服务共用一个进程，use 负责释放各自监听器。
-
-终端二执行 `bash demo/run.sh go`。客户端查询多个编号，检查批量查询的逆序、重复编号和空列表，再提交普通姓名、带中文和特殊字符的姓名及空姓名。updateUser 只校验输入，返回 0 或 -1，不写数据库。成功时打印 `Hello, Tars 42`。同一客户端也可用于[其他语言的实现](demo/README.md)。
+[安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要 Kotlin JVM 工程和 TarsJava。避免在同一源码集中同时生成同名的 Java 类。
 
 ## 在已有项目中生成代码
-
-使用带 Kotlin JVM 插件的工程和匹配的 TarsJava 运行时。在 [Hello.tars](Hello.tars) 所在目录执行：
 
 ```sh
 tarsc --kotlin_out=gen/kotlin Hello.tars
@@ -36,7 +21,7 @@ gen/kotlin/testapp/HelloServantDispatcher.kt
 gen/kotlin/testapp/User.kt
 ```
 
-将 `gen/kotlin` 加入 Kotlin 主源码集。User 定义数据结构。HelloPrx 是客户端接口，HelloPrxProxy 实现代理，HelloPrxCallback 接收异步结果。服务端实现 HelloServant，由 HelloServantDispatcher 分发请求。同名 Java 和 Kotlin 产物会定义重复类，应选择其中一套。
+将 `gen/kotlin` 加入 Kotlin 主源码集。User 定义数据结构。HelloPrx 是客户端接口，HelloPrxProxy 实现代理，HelloPrxCallback 接收异步结果。服务端实现 HelloServant，由 HelloServantDispatcher 分发请求。
 
 ## 服务端
 
@@ -72,6 +57,23 @@ suspend fun request(comm: Communicator): String {
 tarsc --kotlin_opt=coroutines=false --kotlin_out=gen/kotlin-sync Hello.tars
 ```
 
+## 直接运行完整示例
+
+先按[环境准备](demo/README.md)配置运行时。以下命令在 `docs/dev/tarsc` 执行。两组测试分别运行，切换前请停止之前的服务。
+
+| 目标 | 终端一 | 终端二 | 预期结果 |
+| --- | --- | --- | --- |
+| 验证[客户端](demo/Client.kt) | `bash demo/run.sh server` | `bash demo/run.sh kotlin` | Hello, Tars 42 |
+| 验证[服务端](demo/HelloServer.kt) | `bash demo/run.sh kotlin-server` | `bash demo/run.sh go` | Hello, Tars 42 |
+
+脚本同时处理 [Hello.tars](Hello.tars) 和 [UserService.tars](UserService.tars)，验证字符串返回值和[结构体输出参数](types.md)。
+
+## 实现 UserService
+
+[完整服务端](demo/HelloServer.kt)在 10000 提供 HelloObj，在 10001 提供 UserObj。getUsers 使用 Holder 包装 MutableList，调用 ids.map 后先转为可变列表，再赋给 users.value。两个服务共用一个进程，use 负责释放各自监听器。
+
+批量查询和更新的预期结果见[Go 客户端检查项](demo/README.md#换用其他语言实现服务端)。
+
 ## 自定义包名和生成范围
 
 ```sh
@@ -106,3 +108,9 @@ tarsc --kotlin_out=mode=servant,package_prefix=com.demo.:gen/server-kt Hello.tar
 同一个 module 的常量会写到一个文件中。把所有声明常量的 IDL 放进同一条生成命令，修改任一文件后整批重建。见[Store 的拆分和常量访问示例](multi-file.md)。
 
 Store 模块的常量文件名为 `StoreConsts.kt`。同包模型请避开这个名字和接口生成的 Prx、Servant 等辅助类名。遇到 `conflicting outputs` 时先检查类名与包映射，再检查是否混用了不同来源或拆分、合并两套产物。
+
+## 接入共享 IDL
+
+核对 Java 运行时、包前缀和协程依赖。从[多文件构建](multi-file.md)核对输入和生成目录，再按[命名规则](naming.md)检查冲突。团队独立发版时参考[订单与支付工程](commerce.md)和[版本锁定与回滚](multi-team.md)。
+
+[生成选项](options.md) · [工程构建](build.md) · [常见问题](faq.md)

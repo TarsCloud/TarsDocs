@@ -192,7 +192,7 @@ typedef std::function<vector<char> (const RequestPacket &, Transceiver *)> reque
 
 说明:
 
-- RequestPacket 是 Tars 服务底层请求结构体, 具体可以参见[tars_protorol](../tars_protocol.md)
+- `RequestPacket` 的字段编号、类型和含义见 [Tars 请求包](../../base/tars-protocol.md#请求包)。
 - 协议解析器的目的就是将 RequestPacket, 序列化到 vector<char>中
 - Transceiver 是连接类, 通常情况下不需要管, 但是对于某些协议可能和当前连接有关系(比如 http2), 你就可以通过该对象获取相关的信息
 - \_prx 代理的成员函数: rpc_call & rpc_call_async 用于发送自定义协议的数据到服务器端, 它的函数原型如下:
@@ -242,7 +242,7 @@ typedef std::function<PACKET_TYPE(TC_NetWorkBuffer &, ResponsePacket &)> respons
 
 说明:
 
-- ResponsePacket 是 Tars 服务底层响应结构体, 具体可以参见[tars_protorol](../tars_protocol.md)
+- `ResponsePacket` 的字段编号、类型和含义见 [Tars 响应包](../../base/tars-protocol.md#响应包)。
 - 协议解析器的目的就是将输入 buffer, 解析成 ResponsePacket
 
 以 CustomClient 中 customResponse 为例:
