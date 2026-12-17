@@ -4,10 +4,20 @@ on:
   push:
     branches:
       - master
+
+permissions: {}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: trigger
+      - name: Trigger GitBookPage
+        env:
+          GH_TOKEN: ${{ secrets.MY_REPO_TOKEN }}
         run: |
-          curl -X POST https://api.github.com/repos/TarsCloudMarket/GitBookPage/dispatches -H "Accept: application/vnd.github.everest-preview+json" -H "Authorization: token ${{ secrets.MY_REPO_TOKEN }}" --data '{"event_type": "docs_auto"}'
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::MY_REPO_TOKEN is missing or empty"
+            exit 1
+          fi
+          gh api --method POST repos/TarsCloudMarket/GitBookPage/dispatches \
+            -f event_type=docs_auto
