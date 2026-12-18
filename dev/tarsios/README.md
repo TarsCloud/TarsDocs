@@ -1,12 +1,26 @@
-# iOS 接入选择
+# iOS 开发指南
 
-| 需求 | 入口 | 可以验证的结果 |
+先按数据格式选生成模式。Swift 和 Objective-C 共用 IDL，但生成的类型和依赖不同。这里没有可直接调用远端服务的 RPC 客户端。
+
+| 需要处理的数据 | 推荐入口 | 依赖 |
 | --- | --- | --- |
-| JSON 或本地模型 | [Swift 模型](../tarsc/swift.md) | Codable 往返及枚举异常 |
-| Tars 字段二进制 | [Swift Package 与 TarsKit](swift.md) | 标量和字节向量 |
-| Objective-C 工程 | [Foundation 与 ARC](objc.md) | 模型初始化与属性访问 |
-| 已经使用 TUP | [迁移](migration.md) | 核对运行库、类名和历史报文 |
+| JSON | [Swift Codable](codable.md) | Foundation |
+| Tars 二进制字段 | [Swift Package](swift.md) | 配套 TarsKit，仅标量和字节向量 |
+| Objective-C 本地对象 | [模型与 ARC](objc.md) | Foundation |
+| 历史 TUP 报文 | [旧工程迁移](migration.md) | 匹配的生成代码、头文件和运行库 |
 
-先在 macOS 命令行验证，再在应用目标检查签名、架构、网络和生命周期。命令行结果不能证明真机 RPC 已接通。
+## 本章目录
 
-进阶示例见[Swift 同名模型与二进制互通](modules.md)。
+- [Xcode 与运行库](install.md)
+- [运行第一个模型](quickstart.md)
+- [选择生成模式](generator.md)
+- [字段和类型映射](types.md)
+- [Swift Package 与 TarsKit](swift.md)
+- [Codable 与 JSON](codable.md)
+- [二进制字段与兼容性](codec.md)
+- [按 Target 隔离模型](modules.md)
+- [Objective-C 模型与 ARC](objc.md)
+- [Objective-C 与旧版 TUP](tup.md)
+- [旧工程迁移](migration.md)
+- [在应用中展示用户](examples.md)
+- [iOS 排错](faq.md)

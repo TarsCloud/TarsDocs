@@ -1,5 +1,7 @@
 # 从 JVM 到 Android 模拟器
 
+只需本地读写模型时可跳过网络配置，直接做[离线编解码](codec.md)。
+
 没有现成工程时，请先按[配套版本](../tarsc/versions.md)取得 SDK，再从[空目录构建 APK](app.md)。公开的 TarsJava 6792788 不含这两个运行库。
 
 先按[运行环境](../tarsc/demo/README.md)准备 Go 和两个 JAR。在 docs/dev/tarsc 运行 `bash demo/run.sh server`，在另一个终端同目录执行 `bash demo/run.sh android`。预期输出 `Hello, Tars 42`。这一步运行的是 JVM [AndroidClient.java](../tarsc/demo/AndroidClient.java)。

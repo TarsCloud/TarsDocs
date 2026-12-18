@@ -8,7 +8,7 @@
 
 ## 从 Kotlin 调用同一份 Java 代理
 
-已启用 Kotlin 的工程可以把下面的 KotlinCall.kt 与 [HelloCall.java](quickstart.md) 放在同一个包。示例仍从工作线程调用，使用相同的两个 JAR，不需要再生成一份 Kotlin 类型。命令行联调时直接运行 KotlinCallKt 的 main，模拟器运行时向 greet 传入 10.0.2.2。
+使用 ViewModel 的项目可参考[协程与页面状态](kotlin.md)。已启用 Kotlin 的工程可以把下面的 KotlinCall.kt 与 [HelloCall.java](quickstart.md) 放在同一个包。示例仍从工作线程调用，使用相同的两个 JAR，不需要再生成一份 Kotlin 类型。命令行联调时直接运行 KotlinCallKt 的 main，模拟器运行时向 greet 传入 10.0.2.2。
 
 ```kotlin
 package demo

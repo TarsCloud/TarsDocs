@@ -1,7 +1,20 @@
-# C# 开发指南
+# C# 编解码与协议开发指南
 
-新项目按[控制台工程](quickstart.md)运行 Hello，再看[字段编解码](codec.md)和[传输适配](transport.md)。生成选项见 [C# 生成器](../tarsc/csharp.md)。
+新建 .NET 工程可直接使用生成的模型和字段编解码器。已有 Tup.Tars 项目从[旧版迁移](migration.md)开始。两套代码的基类、属性名和报文格式不同。
 
-原生模式在同一命名空间提供模型、编解码、代理和分发基类。旧 Tup.Tars 项目先用 [tars2cs 兼容模式](../tarsc-other-tools.md)核对属性名称和运行库。使用旧包时不要混入原生 TarsCodec.cs。需要 Unity 或其他裁剪运行时时先在目标框架验证编译、反射及异步行为。
+当前没有配套的 C# 网络 RPC 客户端或服务端运行库。[控制台示例](quickstart.md)把代理绑定到同一进程内的 Dispatch，不建立连接。[传输适配说明](transport.md)仅供已有网络层的项目参考。
 
-进阶示例见[.NET 独立类库、out 参数与批量调用](projects.md)。
+## 本章目录
+
+- [准备 .NET 环境](install.md)
+- [运行本地示例](quickstart.md)
+- [生成代码与目录布局](generator.md)
+- [类型与默认值](types.md)
+- [结构体编解码](codec.md)
+- [旧版 TUP 数据包](tup.md)
+- [共享类库与本地分发](projects.md)
+- [跨语言字节校验](compatibility.md)
+- [从 tars2cs 迁移](migration.md)
+- [用户列表与字典往返](examples.md)
+- [C# 排错](faq.md)
+- [附录：自定义传输的边界](transport.md)

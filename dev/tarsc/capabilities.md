@@ -17,7 +17,7 @@
 | [Rust](rust.md) | Tars | async/await | trait 与分发 | — | 双向 RPC、特殊路径 |
 | [Android](android.md) | Tars | client 模式下同步、Future | 无 | tars2android | JVM 直连、[两种 APK](../tarsandroid/app.md) 在 API 34 模拟器显示成功与连接失败，未测真机 |
 | [C](c.md) | TUP | 无 | 无 | tars2c | 本地二进制往返及两种 char 配置下的有符号边界 |
-| [C#](csharp.md) | Tars | 同步、Task。异步方法不返回 out，需接入传输 | 本地分发 | tars2cs | 二进制往返、[共享类库](../tarscsharp/projects.md)、进程内同步和异步调用 |
+| [C#](csharp.md) | Tars | 本地委托支持同步和 Task，异步方法不返回 out，无网络运行库 | 本地分发 | tars2cs | 二进制往返、[共享类库](../tarscsharp/projects.md)、进程内同步和异步调用 |
 | [Swift](swift.md) | Codable，另有 codec_only | 模型模式无代理 | 模型模式无 | — | JSON 与 TarsKit 字段往返、[同名类型隔离](../tarsios/modules.md)，未测 RPC |
 | [Objective-C](objc.md) | 模型模式无 | 默认代理为占位实现 | 模型模式无 | tars2oc | Foundation 模型读写，[旧协议](../tarsios/migration.md)的 ARC 与手动内存管理语法检查 |
 

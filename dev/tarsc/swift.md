@@ -1,5 +1,7 @@
 # Swift 使用指南
 
+工程接入、示例与排错见[开发指南](../tarsios/README.md)。
+
 ## 环境准备
 
 [安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要 Swift 和 Foundation。下面先生成 Codable 模型，读写 JSON 无需 TarsKit。
