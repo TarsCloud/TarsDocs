@@ -1,6 +1,6 @@
 # Tars快速入门
 
-> 使用 TarsJava 2.0 Gradle 构建时，请参阅 [Java、Kotlin 和 Rust 共用 tarsc（预览）](../tarsc-jvm-rust.md)。
+> 使用 TarsJava 2.0 Gradle 构建时，请参阅 [Java、Kotlin 和 Rust 共用 tarsc](../tarsc-jvm-rust.md)。
 
 
 本指南通过简单的服务端和客户端示例，使您快速入门Java中的Tars。

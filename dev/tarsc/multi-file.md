@@ -4,9 +4,9 @@
 
 | 工程中遇到的问题 | 先看哪组文件 | 接入要点 |
 | --- | --- | --- |
-| 接口依赖公共模型，公共模型再依赖基础类型 | Query → User → Base | 用 -I 找到依赖，显式传入需要生成的三个文件 |
-| 公共模型和接口在同一个模块里，想分开维护 | Service → App | Rust 按文件挂载，按模块交付时可以先合并 |
-| 两个业务模块都定义了 User 和 State | Orders → Common | IDL 中写全模块名，Python 使用导入别名，Swift 可为模型加模块前缀 |
+| 接口依赖公共模型，公共模型再依赖基础类型 | [Query → User → Base](#三个文件怎样组织) | 用 -I 找到依赖，显式传入需要生成的三个文件 |
+| 公共模型和接口在同一个模块里，想分开维护 | [Service → App](#一个模块分成多个文件) | Rust 按文件挂载，按模块交付时可以先合并 |
+| 两个业务模块都定义了 User 和 State | [Orders → Common](#两个模块有同名类型) | IDL 中写全模块名，Python 使用导入别名，Swift 可为模型加模块前缀 |
 
 遇到跨团队交付或增量构建问题，可以直接查以下场景。
 
@@ -20,17 +20,7 @@
 
 ## 跨语言命名规范
 
-各语言的转换规则和迁移步骤见[跨语言命名规范](naming.md)。准备新工程时，先看[四团队、九文件的完整示例](commerce.md)。下面是面向多语言仓库的约定，编译器只检查其中一部分。旧项目先用实际目标语言编译，再决定是否改名。
-
-| 对象 | 推荐 | 避免与原因 |
-| --- | --- | --- |
-| 目录与文件 | 目录用小写业务名，文件用唯一的英文大驼峰名，如 payment/PaymentTypes.tars | 目录能区分 IDL，扁平输出目录可能只保留文件名。不同目录都叫 Types.tars 有冲突风险 |
-| 文件主名 | 字母开头，后续只用英文字母和数字 | user-model、user.service、123order、payment api 会破坏导入或头文件保护宏。当前原生 C++、Python、Rust 生成器会拒绝这类文件，包括依赖。带空格的输出目录仍可加引号使用 |
-| 模块 | Accounts、Orders、Payments。一个模块只有一种拼写 | Account 与 account 会落入同一个 Go 包。还要避免 UserInfo 与 user_info 转成相同的蛇形名称 |
-| 类型与接口 | Purchase、PaymentService，按业务区分同名类型 | 避免各目标语言的关键字、内置类型及生成器使用的后缀，例如 Foo 接口与 FooPrx 模型 |
-| 字段、方法、枚举 | buyerId、getBuyer、PAYMENT_REJECTED | 不用大小写区分两个字段。枚举成员加业务前缀，避免 C 头文件短名冲突 |
-
-原生 Go 还会拒绝以点或下划线开头以及带测试、平台后缀的文件，如 _common.tars、job_test.tars、job_linux.tars、job_arm64.tars。Python 保留 __init__.py。重命名时同步修改 include、输入清单、按逻辑名选择的描述条目和业务导入。在新目录生成并编译，防止旧文件掩盖缺失依赖。
+文件名用字母开头的英文大驼峰，模块名不要只靠大小写区分。不同目录的同名文件可能写入同一输出路径。设计新接口时先查[跨语言命名规范](naming.md)，包括 Go 的平台后缀、Python 的保留文件名和生成成员冲突。
 
 ## 三个文件怎样组织
 
@@ -206,6 +196,8 @@ print(pair.local.name, pair.external.id, pair.current, pair.other)
 若上游把 Orders.tars 和依赖合并成 Both.tars 交付，两个模块的名字不变。用 Python 原生布局生成 Both.tars 后，导入路径变为 `from Common.Both import User as CommonUser` 和 `from Orders.Both import Pair`。同一文件中的两个模块会各自生成 Both.py，分别位于 Common 和 Orders 包内。不要改用 flat 把两份 User 和 State 都导出到一个 Both.py，当前源码会报告 `both export`。需要 flat 时保留两个独立源文件，并在同一包下生成。
 
 ### Swift 在同一应用中使用多组模型
+
+下文适用于 Codable 模型。TarsKit 二进制工程请使用[独立 Swift 模块](../tarsios/modules.md)，codec_only 不能配合 namespaced。
 
 多个团队独立生成模型时，建议统一使用当前源码的 `models_only,namespaced`。先创建空输出目录或使用新路径。将下方 Swift 代码保存为 main.swift，再执行命令。
 
@@ -418,5 +410,5 @@ gen/business/Service.h gen/business/App.h: $(business) gen/public/Rates.h
 
 1. 首选把两个源文件改名为 AccountTypes.tars 和 OrderTypes.tars，更新 include 和业务导入路径。不能改名时使用独立的生成根目录，并确认构建系统能区分两个包或编译单元。**分两次执行命令但共用同一个输出目录仍有覆盖风险。**
 2. 当前源码对本页的 Go 原生、Android、Python、Swift 模型、C、C++、Objective-C 模型、C#、PHP 单文件、Rust 及 Node.js/TypeScript 的 runtime=tars 单来源产物写入来源标记。分批生成时若目标已有不同标记，会报 conflicting outputs。检查 IDL 路径和输出目录，不要直接删除另一个团队的产物。同一来源的内容更新可以正常覆盖。
-3. 来源标记包含生成语言和输入相对于输出根目录的路径摘要。即使输入相同，C 和 C++ 的 App.h 也不能共享目录，分别指定 gen/c 和 gen/cpp。旧版标记仅有路径摘要，升级时还会检查 C 和 C++ 头部的生成器注释。移动目录层级或切换生成模式后，建议换空目录整批重建。未标记的旧文件、共享辅助文件、压缩包、其他后端及手写文件不能依赖这项保护。避免并发写入同一目录。
+3. 来源标记包含生成语言和输入相对于输出根目录的路径摘要。Windows 跨盘无法计算相对路径时，005a573 起改用绝对路径摘要，换盘或移动检出后请在空目录重建。不含该修复时请把输入输出放在同一盘。即使输入相同，C 和 C++ 的 App.h 也不能共享目录，分别指定 gen/c 和 gen/cpp。旧版标记仅有路径摘要，升级时还会检查 C 和 C++ 头部的生成器注释。移动目录层级或切换生成模式后，建议换空目录整批重建。未标记的旧文件、共享辅助文件、压缩包、其他后端及手写文件不能依赖这项保护。避免并发写入同一目录。
 4. 公共 IDL 由一个团队发布并锁定版本。比如修改 App.tars 后，重新生成 App、Service、Client 和 Gateway，重编译引用方。用 manifest 核对生成文件集合，用 dependency_out 记录输入依赖。删除或改名不会自动清除旧产物，建议在空目录生成并通过构建后再替换旧目录。

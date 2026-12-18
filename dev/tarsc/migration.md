@@ -1,6 +1,8 @@
 # 从 tars2xxx 迁移到 tarsc
 
-先在空目录使用 [Hello.tars](Hello.tars) 试运行。将旧命令名改成 `tarsc --compat=旧命令名`，把输出改到独立目录。`--compat` 必须是第一个参数。兼容入口只转换已支持的参数，迁移时还要检查生成的 API、包路径和运行时版本。
+先记录旧命令、输出路径、SDK 和锁文件版本，保留可回退的构建包。多个团队共享模型时先核对[文件归属与版本组合](multi-team.md)。
+
+在空目录使用 [Hello.tars](Hello.tars) 试运行。将旧命令名改成 `tarsc --compat=旧命令名`，把输出改到独立目录。`--compat` 必须是第一个参数。兼容入口只转换已支持的参数，迁移时还要检查生成的 API、包路径和运行时版本。
 
 首先检查[历史数组和指针写法](idl.md)，依赖染色的 C++ 客户端还要核对 [routekey 版本差异](routing.md)。tars2case 和 tarsmerge 的分版本替代命令见[辅助工具](tools.md)。
 
@@ -42,9 +44,32 @@ gen/Hello.h: Hello.tars
 2. 编译现有业务代码。用旧代码编码、新代码解码，再反向检查；重点覆盖缺省字段、容器、long 和 out 参数。
 3. 分别运行新客户端调用旧服务、旧客户端调用新服务。检查返回值、错误码和回调。先切换一个项目，再扩大范围。
 
+## 先验证一个项目
+
+1. 按[版本选择](versions.md)准备程序，或在 Tars 工作区使用同一批可信的宿主机包和锁文件。下面的离线示例需预先准备同一批次的 protoc/dist/tarsc、tarsc.lock 和宿主机 ZIP，从总仓库根目录执行。只有独立程序时直接用它的绝对路径替换 compiler 变量，跳过 resolve。
+2. 在项目副本的空输出目录运行原构建，核对公开接口、目录和序列化。用新旧工具分别生成客户端和服务端，交叉调用通过后再迁移其他服务。
+
+```bash
+set -e
+unset TARSC_EXECUTABLE TARSC_BIN
+compiler=$(TARSC_OFFLINE=1 protoc/dist/tarsc resolve --lock protoc/dist/tarsc.lock --assets protoc/dist)
+export TARSC_EXECUTABLE="$compiler"
+out=$(mktemp -d)
+"$compiler" --compat=tars2cpp --with-tars --dir="$out" protoc/hello.tars
+test -s "$out/hello.h"
+```
+
+下表记录历史迁移测试范围，新增语言的示例与运行条件以[本机联调](demo/README.md)为准。
+
+| 接入入口 | 本地验证及限制 |
+| --- | --- |
+| [C++](../tarscpp/tarsc.md)、[Go](../tarsgo/tarsc.md)、[Java 和 Rust](../tarsc-jvm-rust.md) | 四语言 16 组 RPC 和各自新旧双向调用通过。C++ ABI、Kotlin 独立双向调用待验 |
+| [Python](../../hello-world/tarspython.md)、[Node 与 TypeScript](../tars.js/tars2node.md)、[PHP](../tarsphp/Framework/tars2php.md) | 新旧双向调用及各自与 Go 的双向 Echo 通过。PHP 测试使用 TCP 和 TARSProtocol，未启动 Swoole |
+| [其他工具](../tarsc-other-tools.md) | 按[能力表](capabilities.md)区分编解码、本地分发和网络调用，保留回退工具 |
+
 ## 回退
 
-在干净目录中恢复历史工具、锁和 SDK。若设置过覆盖变量，执行 `unset TARSC_EXECUTABLE TARSC_BIN` 并还原 CI 配置。上面的规则可用 `make -B IDL_COMPILER=/原工具路径/tars2cpp` 强制重新生成。仅更改 Make 变量不会使已有头文件过期。切换工具或参数后都要使用 -B，或者切换到新的输出目录。SDK 的同名启动器可能仍会调用 tarsc，请核对实际程序。详细步骤见[迁移与回退](../tarsc-migration.md)。
+在干净目录中恢复历史工具、锁和 SDK。若设置过覆盖变量，执行 `unset TARSC_EXECUTABLE TARSC_BIN` 并还原 CI 配置。上面的规则可用 `make -B IDL_COMPILER=/原工具路径/tars2cpp` 强制重新生成。仅更改 Make 变量不会使已有头文件过期。切换工具或参数后都要使用 -B，或者切换到新的输出目录。SDK 的同名启动器可能仍会调用 tarsc，请核对实际程序。用旧 SDK 新建 CMake 构建目录。若 Python wheel 内置候选工具，重装旧 wheel。复测失败用例及最小双向调用，确认通过后恢复稳定配置。
 
 ## 常用旧参数逐项对照
 

@@ -1,6 +1,6 @@
 # TarsRust 示例索引
 
-示例均位于 [TarsRust 的 examples 目录](https://github.com/TarsCloud/TarsRust/tree/main/examples)。当前版本仅供实验。以下路径相对于 TarsRust 根目录。
+示例均位于 [TarsRust 的 examples 目录](https://github.com/TarsCloud/TarsRust/tree/main/examples)。以下路径相对于 TarsRust 根目录。
 
 | 目标 | 源码 | 运行说明 |
 | --- | --- | --- |

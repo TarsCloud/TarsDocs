@@ -32,4 +32,4 @@ tars协议服务，需要先转换tars协议文件，实现业务逻辑后运行
 
 非本工具脚手架创建的项目，可在根目录下运行 `nodetools upload` 来自动打包发布，也可以自行编辑package.json中的script来使用此工具。
 
-使用预编译工具生成 JS 或 TS，参见 [tars2node 兼容模式](tars2node.md)。
+当前模板从项目根目录运行 `npm run generate`，先在 package.json 确认该脚本调用 generate.cjs。旧工程未提供此脚本时，参见 [tars2node 兼容模式](tars2node.md)。

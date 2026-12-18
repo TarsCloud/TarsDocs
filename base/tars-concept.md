@@ -64,8 +64,8 @@ Tars 文件是 TARS 服务的协议通信接口，尤其某 Tars Server 的客�
 任何 Tars 服务端和客户端的开发方式都基本一样:
 
 - 确定 APP, Server, Servant 名称
-- 编写 tars 文件, 定义服务对外提供的 interface 以及 interface 下面的函数, 主要 interface 必须有一个, interface 下面的函数可以有多个, [tars 的文件的语法请参考](tars-protocol.md)
-- 使用 tars2xxx 工具(不同语言的工具不同), 将 tars 文件生成不同的语言的代码
+- 按[编写 IDL](../dev/tarsc/idl.md)中的语法创建 `.tars` 文件，用 `interface` 声明服务对外提供的方法。
+- 服务提供方和调用方使用同一份 .tars 文件，分别生成各自语言的代码。按[快速入门](../dev/tarsc/quickstart.md)安装 tarsc 并进入存有 Hello.tars 的目录，例如执行 `tarsc --cpp_out=gen/cpp --go_out=gen/go Hello.tars`，检查 gen/cpp/Hello.h 和 gen/go/testapp/Hello.go。已有 tars2xxx 脚本参见[迁移指南](../dev/tarsc/migration.md)
 - 实现 Tars 服务(请参考不同语言的文档), 继承生成的文件中的 Servant 类, 实现 Servant 的 interface
 - 编译服务, 发布在管理平台上(在管理平台需要配置 App, Server, Servant Obj 名称等), 可以参考后续章节
 - 当然你的服务也可以本地运行, 可以在平台上启动服务后, `ps -ef`看到服务的启动方式后, 放在本地执行即可(注意可能有配置文件, 需要修改端口等信息)

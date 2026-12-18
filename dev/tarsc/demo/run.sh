@@ -166,8 +166,8 @@ case "$target" in
         "$compiler" --c_out=gen/c Hello.tars
         tup="$root/tup/tup-c"
         require_sdk "$tup/Tars_c.c" tup
-        "${CC:-cc}" -I"$tup" -c "$tup/Tars_c.c" -o runtime.o
-        "${CC:-cc}" -std=c99 -I"$tup" -Igen/c gen/c/Hello.c "$here/check.c" runtime.o -o app
+        "${CC:-cc}" -fsigned-char -I"$tup" -c "$tup/Tars_c.c" -o runtime.o
+        "${CC:-cc}" -std=c99 -fsigned-char -I"$tup" -Igen/c gen/c/Hello.c "$here/check.c" runtime.o -o app
         ./app ;;
     csharp)
         "$compiler" --csharp_out=gen/cs Hello.tars

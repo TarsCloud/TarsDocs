@@ -1,318 +1,141 @@
-# 统一通信协议 TarsTup
+# TUP 统一协议
 
-## TARS 底层协议
+TUP（Tars Uni-Protocol）用**参数名**组织一次调用的数据。每个值先按 [Tars 二进制规则](tars-protocol.md#字段编码)编码，再放进属性表。接收方按名称取值，并按约定的类型解码。
 
-在介绍 TUP 之前, 先介绍 Tars 服务之间通讯的底层协议格式, 具体参见 RequestF.tars & BaseF.tars
+已有 Tars 客户端代理时，可以直接用 [tarsc 生成代码](../dev/tarsc/README.md)并调用服务。需要对接已有 TUP 客户端、实现协议网关或排查 TUP 报文时，再使用下文的封装方式。
 
-```RequestF.tars
-module tars
-{
-    //请求包体
-    struct RequestPacket
-    {
-        1  require short        iVersion;
-        2  require byte         cPacketType  = 0;
-        3  require int          iMessageType = 0;
-        4  require int          iRequestId;
-        5  require string       sServantName = "";
-        6  require string       sFuncName    = "";
-        7  require vector<byte> sBuffer;
-        8  require int          iTimeout     = 0;
-        9  require map<string, string> context;
-        10 require map<string, string> status;
-    };
+## TUP 与 Tars RPC 的关系
 
-    //响应包体
-    struct ResponsePacket
-    {
-        1 require short         iVersion;
-        2 require byte          cPacketType  = 0;
-        3 require int           iRequestId;
-        4 require int           iMessageType = 0;
-        5 require int           iRet         = 0;
-        6 require vector<byte>  sBuffer;
-        7 require map<string, string> status;
-        8 optional string        sResultDesc;
-        9 optional map<string, string> context;
-    };
-};
-```
+以 [Hello.tars](../dev/tarsc/Hello.tars) 中的 `string hello(int no, string name)` 为例。两种调用都指定对象名和方法名，区别在参数和响应的组织方式。
 
-```BaseF.tars
-module tars
-{
-    ////////////////////////////////////////////////////////////////
-    // 定义协议的版本号
+| 对照项 | Tars 二进制 RPC v1 | TUP v3 |
+| --- | --- | --- |
+| `iVersion` | 1 | 3 |
+| 请求包 | `RequestPacket` | `RequestPacket` |
+| `sBuffer` 中的输入 | `no` 用 tag 1，`name` 用 tag 2 | 分别按键 `"no"`、`"name"` 取值 |
+| 响应包 | `ResponsePacket` | 仍按 `RequestPacket` 布局解码 |
+| 框架结果 | `iRet` 和 `sResultDesc` | TarsCpp 从 `status` 中读取结果码和描述 |
+| 方法返回值 | tag 0 | 常用空字符串键 `""`，部分生成器还写入 `"tars_ret"` |
+| 输出参数 | 按方法声明中的位置 | 按 `out` 参数名 |
 
-    const short TARSVERSION  = 0x01;
-    const short TUPVERSION  = 0x03;
+完整字段见[请求包](tars-protocol.md#请求包)和[响应包](tars-protocol.md#响应包)。用 v1 的响应布局读取 TUP v3 时，连请求编号都会读错位置。
 
-    ////////////////////////////////////////////////////////////////
-    // 定义消息的类型
+## 适用场景
 
-    // 普通调用
-    const byte TARSNORMAL  = 0x00;
+- **协议网关**。例如应用通过 HTTP 发送 TUP 数据，网关按约定拆出完整包或属性表。若下游只接受 v1，网关还需按方法签名重新编码参数和响应。
+- **自定义客户端**。客户端已有网络层，服务端也支持同一 TUP 版本，可直接封装请求。连接管理、收发、超时、加密和压缩由传输层或应用承担。
+- **只交换属性**。双方只需要按名称交换数据时，可单独编码 `UniAttribute`。它不包含对象名、方法名或 RPC 帧长度。
 
-    // 单向调用
-    const byte TARSONEWAY  = 0x01;
+## 数据封装与解析
 
-    ////////////////////////////////////////////////////////////////
-    // TARS定义的返回码
+### 先确定传递哪一层数据
 
-    const int TARSSERVERSUCCESS       = 0;       //服务器端处理成功
-    const int TARSSERVERDECODEERR     = -1;      //服务器端解码异常
-    const int TARSSERVERENCODEERR     = -2;      //服务器端编码异常
-    const int TARSSERVERNOFUNCERR     = -3;      //服务器端没有该函数
-    const int TARSSERVERNOSERVANTERR  = -4;      //服务器端没有该Servant对象
-    const int TARSSERVERRESETGRID     = -5;      //服务器端灰度状态不一致
-    const int TARSSERVERQUEUETIMEOUT  = -6;      //服务器队列超过限制
-    const int TARSASYNCCALLTIMEOUT    = -7;      //异步调用超时
-    const int TARSINVOKETIMEOUT       = -7;      //调用超时
-    const int TARSPROXYCONNECTERR     = -8;      //proxy链接异常
-    const int TARSSERVEROVERLOAD      = -9;      //服务器端超负载,超过队列长度
-    const int TARSADAPTERNULL         = -10;     //客户端选路为空，服务不存在或者所有服务down掉了
-    const int TARSINVOKEBYINVALIDESET = -11;     //客户端按set规则调用非法
-    const int TARSCLIENTDECODEERR     = -12;     //客户端解码异常
-    const int TARSSERVERUNKNOWNERR    = -99;     //服务器端位置异常
+| TarsCpp 接口 | 编码内容 | 对端如何读取 |
+| --- | --- | --- |
+| `tup::UniAttribute<>` | 一张属性表 | 直接解码表，按名称和类型取值 |
+| `tup::UniPacket<>` | 4 字节总长度和包体，属性表放入 `sBuffer` | 拆出完整帧，连长度头一起传给 `decode` |
+| `tup::TarsUniPacket<>` | 同一包格式，另提供超时、上下文和框架结果等访问方法 | 发起 Tars 调用时使用，先查框架结果再取业务数据 |
 
-    /////////////////////////////////////////////////////////////////
-    // 定义按位的消息状态类型,可复合
+标准 TCP 流按[总长度分帧](tars-protocol.md#tcp-分帧)。TarsCpp 的 `UniPacket::encode` 已写入长度，发送时不要再加一次。HTTP 网关需明确约定请求体包含哪一层数据。
 
-    const int TARSMESSAGETYPENULL     = 0x00;    //无状态
-    const int TARSMESSAGETYPEHASH     = 0x01;    //HASH消息
-    const int TARSMESSAGETYPEGRID     = 0x02;    //灰度消息
-    const int TARSMESSAGETYPEDYED     = 0x04;    //染色消息
-    const int TARSMESSAGETYPESAMPLE   = 0x08;    //stat采样消息
-    const int TARSMESSAGETYPEASYNC    = 0x10;    //异步调用程序
-    //const int TARSMESSAGETYPELOADED = 0x20;    //按负载值调用程序
-    //const int TARSMESSAGETYPESETED = 0x40;     //按set规则调用类型，此字段后面将不使用
-    const int TARSMESSAGETYPESETNAME = 0x80;     //按setname规则调用类型
-    const int TARSMESSAGETYPETRACK   = 0x100;    //track调用链消息
-    /////////////////////////////////////////////////////////////////
+### v3 属性表怎样编码
+
+`sBuffer` 是一个 tag 0 的 `map<string, vector<byte>>`。每个属性值内部从 tag 0 开始独立编码。以 `hello(1, "Tars")` 为例，下表仅列出每个键对应的值字节。
+
+| 键 | IDL 类型 | 值 | 值的编码 |
+| --- | --- | --- | --- |
+| `"no"` | int | 1 | `00 01` |
+| `"name"` | string | Tars | `06 04 54 61 72 73` |
+
+外层 Map 还要编码条目数、键和字节序列。不同语言可能按不同顺序写入条目，排查时先按键比较值。结构体属性仍按内部字段 tag 编码，读写类型可以从同一份 IDL 生成。
+
+### 如何判断调用成功
+
+1. 收齐一帧，核对版本和 `iRequestId`。同一连接上的并发请求应使用可区分的编号。
+2. 在 TarsCpp 中，`getTarsResultCode()` 读取 `status["STATUS_RESULT_CODE"]`，缺少该键时返回 0。非零时用 `getTarsResultDesc()` 读取 `STATUS_RESULT_DESC`，对照[框架返回码](tars-protocol.md#消息类型与返回码)。
+3. 框架成功后按方法签名读取返回值和输出参数。例如 `int getUser(long id, out UserInfo user)` 先读取业务码，按业务约定确认成功后再读取 `"user"`。`void` 方法无需读取返回值。
+
+## 版本与兼容性
+
+| 版本 | 属性表结构 | 接入要点 |
+| --- | --- | --- |
+| 旧版 TUP v2 | 参数名 → 类型描述 → 字节序列 | 旧 SDK 可能使用双层 Map，保留配套编解码器和样本 |
+| TUP v3 | 参数名 → 字节序列 | 由调用方提供目标类型，确认服务端支持 v3 分发 |
+
+版本号和调用方式是两个字段。在 TarsCpp 中用 `setTarsVersion(3)` 选择版本，`setTarsPacketType(0)` 表示普通调用。切换 v2 和 v3 涉及属性表布局，不能只改包头版本号。
+
+升级接口时，除了保持结构体字段编号，还要保留已发布的参数名。即便顺序不变，改名也会使旧客户端找不到属性。兼容多个 SDK 时，核对空字符串键与 `"tars_ret"` 的实际写入方式，用历史请求和响应做双向验证。
+
+## C++ 示例：在本机完成一次往返
+
+下面的程序在内存中分别模拟客户端和服务端，检查请求参数、响应编号、框架结果和业务返回值。它只使用基础类型，无需生成代理或启动服务。
+
+将代码保存为 `hello_tup.cpp`。
+
+```cpp
+#include <tup/tup.h>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    tup::TarsUniPacket<> request;
+    request.setTarsVersion(3);
+    request.setTarsPacketType(0);
+    request.setRequestId(42);
+    request.setServantName("TestApp.HelloServer.HelloObj");
+    request.setFuncName("hello");
+    request.setTarsTimeout(3000);
+    request.put<tars::Int32>("no", 1);
+    request.put<std::string>("name", "Tars");
+
+    std::vector<char> frame;
+    request.encode(frame);
+
+    tup::TarsUniPacket<> incoming;
+    incoming.decode(frame.data(), frame.size());
+    if (incoming.getTarsVersion() != 3 ||
+        incoming.get<tars::Int32>("no") != 1) return 1;
+    const auto name = incoming.get<std::string>("name");
+
+    tup::TarsUniPacket<> reply;
+    reply.setTarsVersion(incoming.getTarsVersion());
+    reply.setRequestId(incoming.getRequestId());
+    reply.setServantName(incoming.getServantName());
+    reply.setFuncName(incoming.getFuncName());
+    reply.put<std::string>("", "Hello, " + name);
+
+    std::vector<char> response;
+    reply.encode(response);
+
+    tup::TarsUniPacket<> result;
+    result.decode(response.data(), response.size());
+    if (result.getTarsVersion() != 3 ||
+        result.getRequestId() != request.getRequestId()) return 2;
+    if (result.getTarsResultCode() != 0) {
+        std::cerr << result.getTarsResultDesc() << '\n';
+        return 3;
+    }
+    const auto text = result.get<std::string>("");
+    if (text != "Hello, Tars") return 4;
+    std::cout << text << '\n';
 }
 ```
 
-RequestPacket & ResponsePacket 是两个 Tars 服务通信的底层协议, 简单的说如果不通过 Tars 的 Communicator 来通信, 你可以自己组包来完成和 Tars 服务的通信(当然这会有相当的难度, 需要你对 Tars 底层协议非常熟悉), 因此为了方便 TUP 构建出来解决这种问题.
+在 macOS 或 Linux 上，将 `TARSCPP_INSTALL` 指向包含 `include/tup/tup.h` 的 TarsCpp 安装目录，执行以下命令。
 
-## TUP 概述
-
-### TUP 是什么
-
-TUP（Tars Uni-Protocol 的简称），Tars 统一协议，是基于 Tars 编码的命令字（Command）层协议的封装。
-
-它的存在最早是为了方便各语言客户端调用 Tars 服务, 只提供了编解码, 网路通讯需要自己实现, 当然如果 Tars 提供了这个语言的客户端, 那么就不需要再使用 TUP 协议来调用 Tars 服务了.
-
-在正式使用中, 我们有这种场景, 以供大家参考:
-
-- 后端服务使用 Tars 服务实现
-- 实现一个 HTTP+TUP 协议的全异步代理, 即入口是 HTTP+TUP, 出口是 TARS 协议的代理
-- Android/Ios 通过 TUP 协议, 并通过这个代理服务, 完成和后台任何 Tars 服务的通信
-
-**当然, 我们未来会提供一种机制, 可以采用 http+json 来完成后端 Tars 服务的通信**
-
-### TUP 能做什么
-
-1.支持 java、c++等语言
-
-2.支持对象的序列化和反序列化
-
-3.支持协议动态扩展
-
-4.提供 put/get 泛型接口，快速实现客户端/服务端的编解码
-
-5.支持直接调用 Tars 的服务端
-
-### TUP 不能做什么
-
-1.只做协议封装，不包含网络层
-
-2.不支持数据压缩（可在业务层处理）
-
-3.不支持加密协议（可在业务层处理）
-
-### 依赖和约束
-
-1.依赖 Tars 协议，TUP 用到的结构体对象必须通过 Tars 定义后生成
-
-2.依赖各个语言的代码生成工具，如：tars2cpp/tars2java 等
-
-3.TarsUniPacket 中封装的 Tars 相关的接口（如 getTars.../setTars...），只有在调用 Tars 服务是需要用到
-
-4.使用过程中，使用 UniPacket 完成请求与相应的数据传递，其中 ServantName（服务对象名） 与 FuncName（接口名）为必须设定的参数，否则编码失败
-
-5.不建议 get/put 太多数据，如果有比较多数据，建议在 tars 文件中组成一个 struct，然后 put/get 到 UniPacket 中，便于提高效率和减少网络包大小
-
-6.UniPacket 编码后的结果在包头包含了 4 个字节网络字节序的包长信息，长度包括包头，接收方收到包后需根据包头的内容，判断包长，确保包完整后，传入解码接口进行解码（无需去掉包头）
-
-7.Tars c++语言的 string 类型接口建议不要包含二进制数据，二进制数据用 vector 传输
-
-## TUP 使用
-
-### 类结构图
-
-![](../assets/tars_tupclass.png)
-
-### 类的使用
-
-1.RequestPacket：请求包及回应包的基类，通过 tars 文件定义生成，和 Tars 服务的基础包一致，一般不直接使用。
-
-2.UniAttribute：属性类，用户可以通过对该类的对象进行操作，添加属性和获取属性，类提供了 put/get 泛型接口，并可实现编解码。编码序列化后的字节流可用于压缩、加密，网络传输或持久化存储，在需要的时候反序列化出原对象。
-
-3.UniPacket：请求回应包类，继承于 UniAttribute，可以添加请求的属性值，设置需要请求远程对象及方法名，编码后发送到服务端，服务端解码后可获取属性参数进行处理。服务端处理完请求后同样通过该类的对象返回结果，客户端解码获取处理结果。
-
-4.TarsUniPacket：Tars 请求回应包类，继承于 UniPacket，调用 Tars 远程服务的时候使用，用户添加属性及设置相关属性后，进行编码，组成请求包通过网络发到 Tars 服务进行处理。Tars 服务端收到 TUP 协议的请求，处理完后会以该类的对象组返回包返回给客户端。客户端收包后使用该类进行解码处理，获取结果。
-
-### 使用 TUP 协议调用 Tars 服务
-
-以下是 C++版本例子, 其他语言类似.
-
-1.客户端调用时，使用 TarsUniPacket 对象进行请求包的参数设置及输入参数赋值，其中必须指定的请求参数信息包括：
-
-```cpp
-setRequestId();           设置消息id，递增
-
-setServantName("");       设置远程对象名称
-
-setFuncName("");          设置远程接口名称
-
-setTarsPacketType();       包类型版本，TUP协议默认为3
+```sh
+c++ -std=c++17 -I"$TARSCPP_INSTALL/include" hello_tup.cpp -o hello_tup
+./hello_tup
 ```
 
-针对特定远程接口的调用，只需通过 put 接口对输入参数进行赋值，属性名称为 tars 接口定义的参数名称，比如对于接口：
+预期输出 `Hello, Tars`。此例验证本地编解码。接入真实服务时，还要确认服务端支持 TUP，按上文处理分帧，并捕获解码异常。要验证普通 RPC，可继续运行[服务端与客户端示例](../dev/tarsc/demo/README.md)。
 
-```text
-int testFunc(string inputString, int inputInt, out string outputString);
-```
+## 常见问题
 
-输入参数赋值的方式是：
-
-```cpp
-TarsUniPacket<> req;
-
-req.put<string>("inputString", "testInput");
-
-req.put<Int32>("inputInt", 12345);
-
-req.encode(buff);
-```
-
-**这里 inputString 对应 testFunc 的第一个参数, 以此类推**
-
-TarsUniPacket 对象必须为 tars 定义的每个输入参数设置属性值，否则服务端处理请求时会返回缺少某个属性值的异常错误，输出参数也可以作为输入，但是不是必选。
-
-put 接口的模板类型选用 tars 参数定义的对应的类型，但枚举类型例外，需换用 Int32 作为模板类型赋属性值。
-
-2、TUP 返回包同样使用 TarsUniPacket 对象进行解码，解码后使用 getTarsResultCode\(\)接口获取 tars 服务的处理结果，0 为成功，非 0 为失败，失败的原因可以通过 getTarsResultDesc\(\)接口获取错误描述。
-
-返回成功的结果包的各输出参数使用 tars 定义的输出参数名称作为属性名称去获取，接口的返回值使用空字符串的属性名去获取。
-
-如上述接口获取返回结果的方式是：
-
-```cpp
-TarsUniPacket<> rsp;
-
-rsp.decode(recvBuff, recvLen);
-
-if(rsp.getTarsResultCode() == 0)
-{
-    int ret = rsp.get<int32_t>("");						//获取返回值
-    string retString = rsp.get<string>("outputString"); //获取输出参数
-}
-else
-{
-    cout <<　rsp.getTarsResultDesc() << endl;
-}
-```
-
-## TUP 各版本接口介绍
-
-### Linux c++
-
-#### 类接口
-
-UniAttribute 类
-
-| 公共接口                                                             | 功能描述                             |
-| :------------------------------------------------------------------- | :----------------------------------- |
-| template void put\(const string& name, const T& t\)                  | 添加属性值                           |
-| template void get\(const string& name, T& t\)                        | 获取属性值                           |
-| template T get\(const string& name\)                                 | 获取属性值                           |
-| template void getByDefault\(const string& name, T& t, const T& def\) | 获取属性值\(忽略异常，def 为缺省值\) |
-| template T getByDefault\(const string& name, const T& def\)          | 获取属性值\(忽略异常，def 为缺省值\) |
-| void clear\(\)                                                       | 清除全部属性值                       |
-| void encode\(string& buff\)                                          | 将属性对象编码到字节流               |
-| void encode\(vector& buff\)                                          | 将属性对象编码到字节流               |
-| void encode\(char\* buff, size_t & len\)                             | 将属性对象编码到字节流               |
-| void decode\(const char\* buff, size_t len\)                         | 将字节流解码                         |
-| void decode\(const vector& buff\)                                    | 将字节流解码                         |
-| const map&lt;string, vector &gt;& getData\(\) const                  | 获取已有的属性                       |
-| bool isEmpty\(\)                                                     | 判断属性集合是否为空                 |
-| size_t size\(\)                                                      | 获取属性集合大小                     |
-| bool containsKey\(const string & key\)                               | 判断属性是否存在                     |
-
-UniPacket 类
-
-| 公共接口                                        | 功能描述                                                                              |
-| :---------------------------------------------- | :------------------------------------------------------------------------------------ |
-| void setVersion\(short iVer\)                   | 设置协议版本号                                                                        |
-| UniPacket createResponse\(\)                    | 通过请求包生成回应包，生成过程会从请求包获取请求 ID、对象名称、方法名等回填到回应包中 |
-| void encode\(string& buff\)                     | 将对象编码到字节流                                                                    |
-| void encode\(vector& buff\)                     | 将对象编码到字节流                                                                    |
-| void encode\(char\* buff, size_t & len\)        | 将对象编码到字节流                                                                    |
-| void decode\(const char\* buff, size_t len\)    | 将字节流解码，其中 len 传入 buffer 长度，输出解码结果的长度                           |
-| tars::Short getVersion\(\) const                | 获取协议版本号                                                                        |
-| tars::Int32 getRequestId\(\) const              | 获取消息 ID                                                                           |
-| void setRequestId\(tars::Int32 value\)          | 设置请求 ID                                                                           |
-| const std::string& getServantName\(\) const     | 获取对象名称                                                                          |
-| void setServantName\(const std::string& value\) | 设置对象名称\(编码时对象名不能为空，否则编码失败\)                                    |
-| const std::string& getFuncName\(\) const        | 获取方法名                                                                            |
-| void setFuncName\(const std::string& value\)    | 设置方法名\(编码时方法名不能为空，否则编码失败\)                                      |
-
-UniPacket 集成至 UniAttribute, 你可以构建自己的服务并使用 UniPacket 来完成服务通信, 这里 setServantName 可以作为协议主命令字, getFuncName 作为协议子命令字, UniPacket 底层包结构即 RequestPackage.
-
-TarsUniPacket 类
-
-| 公共接口                                                                | 功能描述                                        |
-| :---------------------------------------------------------------------- | :---------------------------------------------- |
-| void setTarsVersion\(tars::Short value\)                                | 设置协议版本                                    |
-| void setTarsPacketType\(tars::Char value\)                              | 设置调用类型                                    |
-| void setTarsMessageType\(tars::Int32 value\)                            | 设置消息类型                                    |
-| void setTarsTimeout\(tars::Int32 value\)                                | 设置超时时间                                    |
-| void setTarsBuffer\(const vectortars::Char& value\)                     | 设置参数编码内容                                |
-| void setTarsContext\(const map&lt;std::string, std::string&gt;& value\) | 设置上下文                                      |
-| void setTarsStatus\(const map&lt;std::string, std::string&gt;& value\)  | 设置特殊消息的状态值                            |
-| tars::Short getTarsVersion\(\) const                                    | 获取协议版本                                    |
-| tars::Char getTarsPacketType\(\) const                                  | 获取调用类型                                    |
-| tars::Int32 getTarsMessageType\(\) const                                | 获取消息类型                                    |
-| tars::Int32 getTarsTimeout\(\) const                                    | 获取超时时间                                    |
-| const vectortars::Char& getTarsBuffer\(\) const                         | 获取参数编码后内容                              |
-| const map&lt;std::string, std::string&gt;& getTarsContext\(\) const     | 获取上下文                                      |
-| const map&lt;std::string, std::string&gt;& getTarsStatus\(\) const      | 获取特殊消息的状态值                            |
-| tars::Int32 getTarsResultCode\(\) const                                 | 获取 Tars 服务处理结果码，0 为成功，非 0 为失败 |
-| string getTarsResultDesc\(\) const                                      | 获取 Tars 服务处理结果描述                      |
-
-TarsUniPacket 继承 UniPacket, 当你需要和 Tars 服务通信时, 你可以使用 TarsUniPacket 来完成服务通信, TarsUniPacket 底层包结构即 RequestPackage.
-
-#### 使用注意
-
-以上接口调用出错将抛出 runtime_error 异常。
-
-#### 使用例子
-
-参见 cpp/test/testServant/testTup/下的示例程序
-
-### Java
-
-#### 类接口
-
-UniAttribute: 与 c++相似
-
-UniPacket: 与 c++相似
-
-TarsUniPacket: 与 c++相似
-
-#### 使用注意
-
-1.目前 TUP 支持基本类型, TarsStruct，已经存放基本类型或 TarsStruct 的 map 和 list。对数组只支持 byte\[\]，放入别的类型会抛 IllegalArgumentException 异常；
-
-2.put 和 get 方法调用出错将抛出 ObjectCreateException 异常；
+| 现象 | 优先检查 |
+| --- | --- |
+| 解码时包长异常 | 是否把属性表当成完整帧，或重复添加、去掉了长度头 |
+| 服务端提示缺少属性 | 参数名的大小写、版本和类型是否一致，是否漏传输入参数 |
+| 框架成功但取不到结果 | 方法是否返回 `void`，返回值键和输出参数名是否与服务端一致 |
+| 同一结构体两端读到的值不同 | 从属性表取出对应字节，按[跨语言编解码排查](../dev/tarsc/debug.md)核对 tag、默认值和整数范围 |

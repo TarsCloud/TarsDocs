@@ -1,4 +1,19 @@
-# 结构体、容器和 out 参数
+# 数据类型与默认值
+
+| 需要表达的数据 | 推荐写法 | 注意事项 |
+| --- | --- | --- |
+| 编号、金额 | `long id`、`long amountCents` | 金额约定最小单位，JS 和 TS 要验证整数精度 |
+| 状态 | `optional UserStatus status = NORMAL` | 给枚举分配稳定的数字，明确旧数据缺字段时读到的值 |
+| 有序列表、键值对 | `vector<string>`、`map<string, string>` | 需要顺序或重复值时用列表 |
+| 原始字节 | `vector<byte>` | 比较字节内容，留意语言的有符号表示 |
+
+查具体语言时可直接看[类型映射](#userinfo-的字段类型)、[容器赋值](#如何填充容器)或[极值与二进制验证](#用极值和二进制数据验证本机环境)。
+
+## 常量与默认值
+
+在模块内声明 `const int LIMIT = 20;`，在结构体中用 `3 optional int limit = LIMIT;`。旧报文缺少这个字段时读取默认值 20，显式写入的 0 仍应读成 0。修改默认值会影响旧报文的解释。用 [Defaults.tars](Defaults.tars) [验证初始化、转义和跨模块常量](defaults.md)。
+
+## 结构体与容器
 
 先打开 [UserService.tars](UserService.tars)。它使用一个枚举、一个结构体和三个方法。[本机示例](demo/README.md)使用同一接口演示不同语言的调用方法。
 
@@ -26,6 +41,8 @@ module Demo
 ```
 
 ## 用哪个字段接收结果
+
+方法声明与参数顺序见[接口与参数](routing.md)。
 
 `getUser` 的返回值是业务状态码，输出参数 user 是一份独立的数据。调用成功后先检查状态码，再读取 user。以下各行对应可运行客户端中的写法。
 

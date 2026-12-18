@@ -22,7 +22,7 @@ Tars.js提供了 [脚手架和自动发布工具](https://github.com/tars-node/n
 - 初始化 npm init
 - 安装依赖 npm install @tars/rpc
 ### 编写tars协议文件  
-首先参照[tars协议语言文档]()编写协议文件，规定主被调双方通信的数据结构和调用接口。本例实现一个简单的 Hello.tars：  
+按[编写 IDL](../tarsc/idl.md)中的语法定义调用双方共享的数据结构和方法。下面以 `Hello.tars` 为例。
 ```
 module Hello
 {
@@ -33,7 +33,8 @@ module Hello
 }; 
 ```
 ### 协议文件转换
-协议编写完成后，通过[tars2node工具](https://github.com/tars-node/tars2node)将协议转换为rpc服务端代码。  
+协议编写完成后，在 Hello.tars 所在目录生成服务端代码。已有 tars2node 入口时使用下面的命令。只安装了统一编译器时，按[命令对照](tars2node.md)将命令开头的 tars2node 换成 `tarsc --compat=tars2node`。
+
 `tars2node --server Hello.tars`  
 转换成功后代码目录如下：  
 ```
@@ -47,7 +48,8 @@ module Hello
 ```  
 其中`Hello.js`和`HelloImp.js`就是自动生成的服务端代码。  
 若要使用typescript开发，可以用命令`tars2node --server --ts Hello.tars`来转换。  
-目前tars2node工具仅支持linux系统，无其它依赖项。若无linux开发环境，可以用docker启动一个centos或者ubuntu容器，下载工具并转换。
+旧版独立工具提供 Linux 预编译程序。使用 tarsc 时按开发机操作系统和架构安装。JS 和 TS 分目录输出，重新生成前备份已编辑的实现文件。运行示例还需要安装 Node.js 和项目的 npm 依赖。
+
 ### rpc服务端代码实现  
 协议转换完成后，只需要在`HelloImp.js`文件中补全接口逻辑代码，并编写一个服务入口函数，即可完成rpc服务端代码编写。  
 HelloImp.js接口逻辑：  

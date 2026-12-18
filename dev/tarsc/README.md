@@ -1,28 +1,28 @@
-# 各语言生成命令速查
+# 各语言使用指南
 
-[按语言选择生成命令](../tarsc.md) · [安装](install.md) · [快速入门](quickstart.md) · [命令行](command.md) · [常用场景](examples.md) · [迁移](migration.md) · [排错](faq.md)
+把 [Hello.tars](Hello.tars) 保存到空目录，[安装编译器](install.md) 后，任选一行执行。点击语言名称查看运行库、生成文件和调用示例。手写代码请放在输出目录之外。
 
-[能力对照表](capabilities.md) · [接口演进](evolution.md) · [直接运行服务与客户端](demo/README.md) · [业务接口示例](types.md) · [语言选项](options.md) · [跨模块引用](multi-file.md) · [统一交付](commerce.md) · [独立发版](multi-team.md) · [跨语言命名](naming.md)
+这里用长参数名方便添加语言选项。`--cpp_out=gen/cpp` 与快速入门中的 `-o cpp:gen/cpp` 等价。
 
-[多语言接口设计](design.md) · [跨语言排查](debug.md) · [编写 IDL](idl.md) · [常量与默认值](defaults.md) · [订单实战](orders.md) · [工程构建](build.md) · [高级功能](advanced.md) · [辅助工具](tools.md)
+| 语言 | 生成命令 | 生成内容与使用条件 |
+| --- | --- | --- |
+| [C++](cpp.md) | `tarsc --cpp_out=gen/cpp Hello.tars` | 头文件包含类型、代理和服务基类，链接 TarsCpp |
+| [Go](go.md) | `tarsc --go_out=gen/go Hello.tars` | 结构体、代理、服务接口和分发代码，使用 TarsGo |
+| [Java](java.md) | `tarsc --java_out=gen/java Hello.tars` | 类型、代理和服务端，可分端生成 |
+| [Kotlin](kotlin.md) | `tarsc --kotlin_out=gen/kotlin Hello.tars` | 数据类、代理、协程扩展和服务端，使用 TarsJava |
+| [Node.js 客户端](nodejs.md) | `tarsc --node_out=runtime=tars,client=true:gen/client Hello.tars` | 生成 `@tars` 客户端，服务端命令见语言页 |
+| [TypeScript 客户端](typescript.md) | `tarsc --typescript_out=runtime=tars,client=true:gen/ts-client Hello.tars` | 生成 `@tars` 客户端，包含参数、响应和回调类型 |
+| [Python](python.md) | `tarsc --python_out=gen/python Hello.tars` | Python 包、代理和服务基类，使用 TarsPython |
+| [PHP](php.md) | `tarsc --php_out=gen/php Hello.tars` | 结构体、代理和服务接口，依赖扩展与 PHP SDK |
+| [Rust](rust.md) | `tarsc --rust_out=src/generated Hello.tars` | 结构体、异步代理、服务 trait 和分发实现 |
+| [Android](android.md) | `tarsc --android_out=client:gen/android Hello.tars` | 生成 Java 类型、编解码和直连代理，去掉 `client:` 只生成类型与编解码 |
+| [C](c.md) | `tarsc --c_out=gen/c Hello.tars` | 类型和 TUP 编解码，无 RPC |
+| [C#](csharp.md) | `tarsc --csharp_out=gen/cs Hello.tars` | 编解码和进程内调用，网络调用需自行接入 |
+| [Swift 模型](swift.md) | `tarsc --swift_out=models_only:gen/swift Hello.tars` | 生成 Codable 模型。二进制模式另需 TarsKit，未验证网络 RPC |
+| [Objective-C 模型](objc.md) | `tarsc --objc_out=models_only:gen/objc Hello.tars` | 建议使用模型模式，默认代理为占位实现 |
 
-本目录的 [Hello.tars](Hello.tars) 可直接复制到空目录运行示例。请将业务实现放在生成目录之外。
+## 生成之后
 
-从下面选择一条命令，在 Hello.tars 所在目录执行。点击语言名称查看运行时依赖、导入方式和使用示例。
-
-| 语言 | 生成命令 |
-| --- | --- |
-| [C++](cpp.md) | `tarsc --cpp_out=gen/cpp Hello.tars` |
-| [Go](go.md) | `tarsc --go_out=gen/go Hello.tars` |
-| [Java](java.md) | `tarsc --java_out=gen/java Hello.tars` |
-| [Kotlin](kotlin.md) | `tarsc --kotlin_out=gen/kotlin Hello.tars` |
-| [Node.js 客户端](nodejs.md) | `tarsc --node_out=runtime=tars,client=true:gen/client Hello.tars` |
-| [TypeScript 客户端](typescript.md) | `tarsc --typescript_out=runtime=tars,client=true:gen/ts-client Hello.tars` |
-| [Python](python.md) | `tarsc --python_out=gen/python Hello.tars` |
-| [PHP](php.md) | `tarsc --php_out=gen/php Hello.tars` |
-| [Rust](rust.md) | `tarsc --rust_out=src/generated Hello.tars` |
-| [Android](others.md) | `tarsc --android_out=gen/android Hello.tars` |
-| [C](others.md) | `tarsc --c_out=gen/c Hello.tars` |
-| [C#](others.md) | `tarsc --csharp_out=gen/cs Hello.tars` |
-| [Swift 模型](others.md) | `tarsc --swift_out=models_only:gen/swift Hello.tars` |
-| [Objective-C 模型](others.md) | `tarsc --objc_out=models_only:gen/objc Hello.tars` |
+- 需要网络调用时，先查[语言能力与验证范围](capabilities.md)，再用[本机示例](demo/README.md)验证两端。
+- 要改变生成范围、包名或运行库，查[语言专属参数](options.md)。多个文件共用类型时，按[多文件与模块引用](multi-file.md)组织输入。
+- 想把命令加入构建，按[工程实践](practice.md)选择现有项目或独立示例。

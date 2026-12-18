@@ -1,5 +1,7 @@
 # TarsGo 快速入门
 
+这里保留通过 tarsgo 创建和部署服务的流程。使用当前源码时先安装[锁定的 tars2go 启动器](tarsc.md)，跳过下文安装其他版本 tars2go 的命令。只验证接口时可先运行[Go 本机示例](../tarsc/go.md)。
+
 ## 前置条件
 
 - [安装Tars框架](../../installation/README.md)
@@ -62,7 +64,7 @@ $ ./start.sh
 
 ### 定义接口文件
 
-接口文件定义请求方法以及参数字段类型等，有关接口定义文件说明参考 tars_tup.md
+接口文件定义方法、参数和返回值，语法见[编写 IDL](../tarsc/idl.md)。
 
 为了测试我们定义一个 echoHello 的接口，客户端请求参数是短字符串如 "tars"，服务响应"hello tars".
 
@@ -222,4 +224,4 @@ func main() {
 
 另外还可以直接调用其他 tars 服务，调用方式和“客户端开发”提到一样。
 
-参见 [Go 统一编译器预览指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。
+参见 [Go 统一编译器接入指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。

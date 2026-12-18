@@ -1,22 +1,25 @@
 # Rust IDL 与 Cargo 代码生成
 
-`hello-rs` 自带生成的 `src/hello.rs`。需要在修改 IDL 后自动更新代码时，可参考 [interop 工程](https://github.com/TarsCloud/TarsRust/tree/main/examples/interop) 的 `build.rs` 和 `compiler.rs`。本节说明[统一编译器预览版](../tarsc.md)的接入方式。
+**先检查 examples/interop/build.rs。** 例如 TarsRust 9503708 在仓库内的 protoc 目录启动 Go，需要安装 Go 并保留该目录，直接运行 `cargo build --locked -p tars-interop`。采用 compiler.rs 和 tarsc.lock 的版本才使用下文的安装脚本，解析失败不会自动改用 Go。独立 Cargo 工程可按 [Rust 示例](../tarsc/rust.md)直接生成并引入模块。
+
+`hello-rs` 自带生成的 `src/hello.rs`。需要在修改 IDL 后自动更新代码时，可参考 [interop 工程](https://github.com/TarsCloud/TarsRust/tree/main/examples/interop) 的 `build.rs` 和 `compiler.rs`。本节说明[统一编译器 tarsc](../tarsc.md)的接入方式。
 
 ## 构建并检查产物
 
-在 TarsRust 根目录运行。使用已校验的编译器时，将 `TARSC_EXECUTABLE` 设为宿主机可执行文件的绝对路径。若同级 `protoc/dist` 已准备好候选包，可按以下方式解析路径。
+在 TarsRust 根目录运行。先检查 rust 项目自己的 tarsc.lock。首次安装执行第一条命令。已安装的机器从第二条开始，--resolve 只查本地。
 
 ```sh
-compiler=$(../protoc/dist/tarsc resolve --lock ../protoc/dist/tarsc.lock --assets ../protoc/dist) &&
-export TARSC_EXECUTABLE="$compiler" &&
+sh scripts/install-tarsc.sh
+sh scripts/install-tarsc.sh --resolve
 cargo build --locked -p tars-interop
 ```
 
-已有编译器路径时直接执行 `cargo build --locked -p tars-interop`。只想查看单个文件的生成结果时，可另用临时目录：
+安装脚本若找不到锁定版本，使用 `sh scripts/install-tarsc.sh --assets /absolute/path/to/packages`，目录内放与锁匹配的宿主机 ZIP。Windows 使用 `.\scripts\install-tarsc.ps1`，解析路径使用 -Resolve。独立查看生成结果时，以下命令不改变项目的 OUT_DIR。
 
 ```sh
-out=$(mktemp -d)
-"$TARSC_EXECUTABLE" -o "rust:$out" -I examples/interop/idl examples/interop/idl/interop.tars
+compiler=$(sh scripts/install-tarsc.sh --resolve) &&
+out=$(mktemp -d) &&
+"$compiler" -o "rust:$out" -I examples/interop/idl examples/interop/idl/interop.tars &&
 ls "$out"
 ```
 
@@ -39,6 +42,10 @@ ls "$out"
 
 例如 `optional int optInt = 42` 在 `ComplexPayload` 中对应 `opt_int: i32`。缺失时使用默认值。更改接口后运行[互通测试](interop.md)，同时检查字段编号、默认值和输出参数。
 
-## 回退
+这些命名限制来自 interop 的 build.rs。其他工程可按[多文件工程](../tarsc/multi-file.md)生成，再用[模块名规则](../tarsc/naming.md)组织 mod。升级前检查[缺省枚举值](../tarsc/rust.md)，特别是首个枚举值不为 0 的字段。
 
-`unset TARSC_EXECUTABLE TARSC_BIN` 取消手动指定。存在 SDK 或项目锁文件时，按锁定版本选择并校验工具。两者都没有时，源码工程可回退到通过 Go 运行仓库内的编译器。
+## 版本选择与回退
+
+compiler.rs 通过安装脚本查找编译器。显式设置 TARSC_EXECUTABLE 或 TARSC_BIN 时使用绝对路径，两个变量不能指向不同程序。指定的文件也必须通过锁中的 SHA256 校验。没有覆盖时先查 PATH，再查共享缓存。解析失败会终止构建。
+
+执行 `unset TARSC_EXECUTABLE TARSC_BIN` 取消覆盖。要恢复旧版，恢复项目的锁文件与对应 SDK，重新安装后再次构建。Cargo 的 --offline 只影响 Cargo 依赖，需另外准备编译器。

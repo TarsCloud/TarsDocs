@@ -1,18 +1,12 @@
-# Go：生成包并验证编解码
+# Go 使用指南
 
-[从空目录创建独立 Go 工程](getting-started.md)
+## 环境准备
 
-## 直接运行完整示例
-
-在 `docs/dev/tarsc` 目录打开两个终端。先用 `bash demo/run.sh server` 启动[服务端](demo/server.go)，再执行 `bash demo/run.sh go` 运行[客户端](demo/client.go)，应看到 `Hello, Tars 42`。脚本分别构建两个入口，使用[本机配置](demo/server.conf)，并生成 Hello 和 [UserService](types.md) 两套接口。用 Ctrl+C 停止服务。详见[运行环境](demo/README.md)。
-
-## 检查文件名和包名
-
-原生生成器将模块名转为小写包名。不要将 Account 与 account 分给两个团队。当前源码版会检查同一次生成的输入和传递依赖。分开调用时也要在集成构建中统一检查。JobTypes.tars 可用于业务包，job_test.tars 会映射为仅测试时参与的文件。旧版生成后可能通过 go test 却无法在业务中构建，务必先运行 go build。详见[跨语言命名规范](multi-file.md)。
+[安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要引入 `github.com/TarsCloud/TarsGo/tars` 的 Go 模块。没有项目可从[独立 Go 工程](getting-started.md)开始。
 
 ## 在已有项目中生成代码
 
-使用已引入 `github.com/TarsCloud/TarsGo/tars` 的 Go 模块。在模块根目录放置 [Hello.tars](Hello.tars)，运行：
+在 go.mod 所在目录执行。
 
 ```sh
 tarsc --go_out=gen/go Hello.tars
@@ -83,6 +77,14 @@ fmt.Println(reply)
 
 启动配置见 [TarsGo 示例](../../hello-world/tarsgo.md)。
 
+## 直接运行完整示例
+
+在 `docs/dev/tarsc` 目录打开两个终端。先用 `bash demo/run.sh server` 启动[服务端](demo/server.go)，再执行 `bash demo/run.sh go` 运行[客户端](demo/client.go)，应看到 `Hello, Tars 42`。脚本分别构建两个入口，使用[本机配置](demo/server.conf)，并生成 Hello 和 [UserService](types.md) 两套接口。用 Ctrl+C 停止服务。详见[运行环境](demo/README.md)。
+
+## 检查文件名和包名
+
+原生生成器将模块名转为小写包名。不要将 Account 与 account 分给两个团队。当前源码版会检查同一次生成的输入和传递依赖。分开调用时也要在集成构建中统一检查。JobTypes.tars 可用于业务包，job_test.tars 会映射为仅测试时参与的文件。旧版生成后可能通过 go test 却无法在业务中构建，务必先运行 go build。详见[跨语言命名规范](multi-file.md)。
+
 ## 跨模块引用与自动生成
 
 例如 Buyer.tars 在 Model 模块中定义 Buyer，Query.tars 包含前者，在 Search 模块的 Query 接口声明 `int find(Model::Buyer buyer);`。生成到同一个 Go module 下时，业务包 model 和 TarsGo 的 model 会同时出现在代理文件中。当前原生生成器会给业务包加文件内别名 idlPkg_model，类型引用变为 `idlPkg_model.Buyer`。包目录仍是 model，业务代码可自行指定导入别名，无需改 go.mod 或 IDL。
@@ -145,3 +147,9 @@ go test -mod=mod ./legacy/...
 ```
 
 检查 legacy/Model/App、legacy/Account/Accounts 和 legacy/Service/App 三个目录。两个 App 包有各自的导入路径，调用方可用 `model "example.com/hello/legacy/Model/App"` 和 `service "example.com/hello/legacy/Service/App"` 区分。不要与原生模式的产物混编。分批生成的独立输入可能对编译器不可见，最终应编译整个工程。
+
+## 接入共享 IDL
+
+跨包引用先对齐 module 路径，再排查导入环。从[多文件构建](multi-file.md)核对输入和生成目录，再按[命名规则](naming.md)检查冲突。团队独立发版时参考[订单与支付工程](commerce.md)和[版本锁定与回滚](multi-team.md)。
+
+[生成选项](options.md) · [工程构建](build.md) · [常见问题](faq.md)

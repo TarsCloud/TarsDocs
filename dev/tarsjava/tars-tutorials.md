@@ -1,5 +1,7 @@
 # Tars服务开发教程
 
+先确认工程使用的构建插件。已有 Maven 项目按本文配置，新 Gradle 工程按[多语言生成任务](../tarsc-jvm-rust.md)准备编译器。模型和接口分开发布时核对[依赖范围](../tarsc/multi-team.md)。
+
 本教程为Java开发者提供了Tars的Spring、Spring Boot以及Spring Cloud的基本开发指南，主要包括以下几个方面：
 
 - 添加Tars依赖配置

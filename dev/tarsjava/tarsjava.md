@@ -1,5 +1,7 @@
 # TarsJava 快速入门
 
+从 [Java 本地 RPC](../tarsc/java.md)验证代理与服务端。使用 Gradle 的项目参考[锁文件和生成任务](../tarsc-jvm-rust.md)。维护原 Maven 服务时，先保留现有目录和包前缀，避免两个插件同时写入同一个类。
+
 ## 服务开发
 
 ### 接口文件定义

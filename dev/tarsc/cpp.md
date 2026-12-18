@@ -1,25 +1,10 @@
-# C++：生成头文件并实现 Hello
+# C++ 使用指南
 
-## 直接运行完整示例
+## 环境准备
 
-先按[环境准备](demo/README.md)配置运行时。以下命令在 `docs/dev/tarsc` 执行。两组测试分别运行，切换前请停止之前的服务。
-
-| 目标 | 终端一 | 终端二 | 预期结果 |
-| --- | --- | --- | --- |
-| 验证[客户端](demo/client.cpp) | `bash demo/run.sh server` | `bash demo/run.sh cpp` | Hello, Tars 42 |
-| 验证[服务端](demo/HelloServer.cpp) | `bash demo/run.sh cpp-server` | `bash demo/run.sh go` | Hello, Tars 42 |
-
-客户端同时生成 [Hello.tars](Hello.tars) 和 [UserService.tars](UserService.tars)，验证字符串返回值和[结构体输出参数](types.md)。下文单独使用 Hello 展示接入现有项目的关键代码。其他生成选项见[参数表](options.md)。
-
-## 实现 UserService
-
-[完整服务端](demo/HelloServer.cpp)在 10000 提供 HelloObj，在 10001 提供 UserObj。getUser 通过引用填写 UserInfo，getUsers 逐条追加到输出 vector。最后一个 TarsCurrentPtr 是当前请求的上下文，不占用 IDL 参数编号。两个对象都要用 addServant 注册，配置见 [dual.conf](demo/dual.conf)。
-
-终端二执行 `bash demo/run.sh go`。客户端查询多个编号，检查批量查询的逆序、重复编号和空列表，再提交普通姓名、带中文和特殊字符的姓名及空姓名。updateUser 只校验输入，返回 0 或 -1，不写数据库。成功时打印 `Hello, Tars 42`。同一客户端也可用于[其他语言的实现](demo/README.md)。
+[安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要 TarsCpp 的头文件和库，使用 Visual Studio 时参考 [Windows 构建](../tarscpp/windows.md)。
 
 ## 在已有项目中生成代码
-
-在 [Hello.tars](Hello.tars) 所在目录执行。编译应用时需要 TarsCpp 的头文件和库。
 
 ```sh
 tarsc --cpp_out=gen/cpp Hello.tars
@@ -83,6 +68,23 @@ target_include_directories(client PRIVATE "${gen}")
 
 有引用时将依赖 IDL 加入 DEPENDS，并为每个被引用文件也生成头文件。`--cpp_opt=header=servant` 给引用的头文件加 `servant/` 前缀，查找 IDL 用 `-I`。旧项目参见 [tars2cpp 与 SDK 配置](../tarscpp/tarsc.md)。
 
+## 直接运行完整示例
+
+先按[环境准备](demo/README.md)配置运行时。以下命令在 `docs/dev/tarsc` 执行。两组测试分别运行，切换前请停止之前的服务。
+
+| 目标 | 终端一 | 终端二 | 预期结果 |
+| --- | --- | --- | --- |
+| 验证[客户端](demo/client.cpp) | `bash demo/run.sh server` | `bash demo/run.sh cpp` | Hello, Tars 42 |
+| 验证[服务端](demo/HelloServer.cpp) | `bash demo/run.sh cpp-server` | `bash demo/run.sh go` | Hello, Tars 42 |
+
+脚本同时处理 [Hello.tars](Hello.tars) 和 [UserService.tars](UserService.tars)，验证字符串返回值和[结构体输出参数](types.md)。
+
+## 实现 UserService
+
+[完整服务端](demo/HelloServer.cpp)在 10000 提供 HelloObj，在 10001 提供 UserObj。getUser 通过引用填写 UserInfo，getUsers 逐条追加到输出 vector。最后一个 TarsCurrentPtr 是当前请求的上下文，不占用 IDL 参数编号。两个对象都要用 addServant 注册，配置见 [dual.conf](demo/dual.conf)。
+
+批量查询和更新的预期结果见[Go 客户端检查项](demo/README.md#换用其他语言实现服务端)。
+
 ## 精简输出和异步调用
 
 - 只需要结构体时使用 `tarsc --cpp_out=os=true:gen/models Hello.tars`。此时不能再引用 HelloPrx。
@@ -102,3 +104,9 @@ target_include_directories(client PRIVATE "${gen}")
 ## 枚举别名怎样转成文本
 
 对于 `enum Phase { OLD = 1, NEW = OLD };`，两个名称都可用于赋值。当前生成器为每个不同的数字生成一个 switch 分支，`etos(NEW)` 返回 `"OLD"`。`stoe("NEW", value)` 仍接受别名，成功时返回 0。若旧头文件报 duplicate case value，使用当前编译器重新生成。跨语言接口优先选择[唯一的枚举编号](idl.md)。
+
+## 接入共享 IDL
+
+分别发布头文件时先检查传递依赖的文件主名。从[多文件构建](multi-file.md)核对输入和生成目录，再按[命名规则](naming.md)检查冲突。团队独立发版时参考[订单与支付工程](commerce.md)和[版本锁定与回滚](multi-team.md)。
+
+[生成选项](options.md) · [工程构建](build.md) · [常见问题](faq.md)

@@ -1,6 +1,6 @@
 # 使用指南
 
-> [TarsCpp 使用统一编译器（预览）](tarsc.md)
+> [TarsCpp 使用统一编译器](tarsc.md)
 
 
 ## 1. C++服务端
@@ -28,7 +28,7 @@ interface Hello
 
 ### 1.2. 编译接口文件
 
-采用 tars2cpp 工具自动生成 c++文件：/usr/local/tars/cpp/tools/tars2cpp hello.tars 会生成 hello.h 文件，该文件被客户端和服务端包含；
+在 hello.tars 所在目录执行 `tarsc --cpp_out=. hello.tars`，客户端和服务端都包含生成的 hello.h。使用 SDK 安装的 tars2cpp 时，原命令 `/usr/local/tars/cpp/tools/tars2cpp hello.tars` 仍可保留。
 
 ### 1.3. 接口实现
 

@@ -1,433 +1,180 @@
-# 目录
+# Tars 二进制协议
 
-> - [Tars 语言](#chapter-1)
-> - [Tars 协议](#chapter-2)
+<span id="chapter-1"></span>
 
-# 1. Tars 语言 <span id="chapter-1"></span>
+开发服务时，从[编写 IDL](../dev/tarsc/idl.md)和[生成代码](../dev/tarsc/README.md)开始。实现编解码器、接入自定义传输或分析抓包时，用本页核对字段和 RPC 报文。
 
-## 1.1. 接口文件
+<span id="chapter-2"></span>
 
-Tars 语言是一种类 c++标识符的语言，用于生成具体的服务接口文件
+## 先分清手里的数据
 
-Tars 文件是 Tars 框架中客户端和服务端的通信接口，通过 Tars 的映射实现远程对象调用
+以 [Hello.tars](../dev/tarsc/Hello.tars) 为例，`User` 有编号和姓名两个字段，`hello` 方法也接收编号和姓名。即使值相同，下面三种数据的字节也不同。
 
-Tars 文件的扩展名必须以.tars 为扩展名
+| 数据 | 从哪里开始读 | 例子 |
+| --- | --- | --- |
+| 结构体字段流 | 按结构体声明的 tag 读取 | `User.no` 从 tag 0 开始 |
+| Tars v1 方法参数 | 在 `sBuffer` 内按参数位置读取 | `hello` 的 `no` 从 tag 1 开始 |
+| 完整 TCP 帧 | 先读 4 字节总长度，再解码包体 | 请求包的 tag 1 是版本号 |
 
-对于结构定义，可以支持扩展字段，即可以增加字段而不影响原有结构的解析，可以在存储/协议等地方单独使用
+本文以标准 Tars 二进制 RPC（`iVersion = 1`）为例。若版本为 3，先看 [TUP 统一协议](tars-tup.md)，它按名称传递参数，响应包的布局也不同。
 
-大小写敏感
+## 字段编码
 
-## 1.2. 词法规则
+每个字段由字段头和数据组成。首字节的**高 4 位是 tag，低 4 位是类型码**。按无符号字节读取字段头。
 
-### 1.2.1. 注释
+| tag | 字段头 | 示例 |
+| --- | --- | --- |
+| 0～14 | 一个字节，值为 `(tag << 4) + type` | tag 1 的短字符串为 `16` |
+| 15～255 | 首字节高 4 位为 `F`，第二字节是完整 tag | tag 15 的短字符串为 `F6 0F`，tag 255 为 `F6 FF` |
 
-采用 c++的注释规范。
+示例字节均为十六进制。多字节数值按网络字节序（大端）存放。结构体字段按 tag 递增写入，解码器可利用类型码跳过未知字段。已发布字段的编号和含义要保持稳定，见[协议演进与兼容性](../dev/tarsc/evolution.md)。
 
-```
-//表示注释一行，/**/表示注释范围中的所有代码。
-```
+### 类型码与数据布局
 
-### 1.2.2. 关键字
+类型码表示本次写入的格式。同一个 IDL 整数类型可以随数值大小采用不同宽度。
 
-```
-void,struct,bool,byte,short,int,double,float,long,string,vector,map,key,routekey,module,interface,out,require,optional,false,true,enum,const
-```
+| 类型码（十进制） | 格式 | 字段头之后的内容 |
+| --- | --- | --- |
+| 0、1、2、3 | Byte、Short、Int、Long | 分别为 1、2、4、8 字节有符号整数 |
+| 4、5 | Float、Double | 分别为 4、8 字节浮点数 |
+| 6 | String1 | 1 字节无符号长度，随后是字符串字节 |
+| 7 | String4 | 4 字节长度，随后是字符串字节 |
+| 8 | Map | 键值对数，再依次写每对的键（tag 0）和值（tag 1） |
+| 9 | List | 元素数，每个元素都是 tag 0 的字段 |
+| 10、11 | StructBegin、StructEnd | 嵌套结构的开始与结束。结束标记为 `0B` |
+| 12 | ZeroTag | 不带数据，表示数值 0 |
+| 13 | SimpleList | 元素类型头 `00`（tag 0 的 Byte）、字节数、原始字节 |
 
-### 1.2.3. 标识符
+- **整数**可缩短到能表示该值的有符号宽度。tag 0 的整数 0、1、128 分别可写成 `0C`、`00 01`、`01 00 80`。布尔值按 0 或 1 传递。
+- **字符串**的长度只计算内容字节，不含字段头、长度本身或额外的结束符。以 TarsCpp 为例，255 字节以内用 String1，超过后用 String4。两端需约定字符编码。
+- **容器**的数量是一个带字段头的 tag 0 整数。SimpleList 的原始字节没有逐项字段头。例如 tag 0 的字节序列 `AA BB` 可写成 `0D 00 00 02 AA BB`。
+- **结构体**作为字段写入时有起止标记。直接调用生成类的 `writeTo` 写出顶层字段流时，外层没有这两个标记。缺失的可选字段按[默认值规则](../dev/tarsc/types.md#常量与默认值)处理。
 
-所有标识符不能带有'tars\_’符号，且必须以字母开头，同时不能和关键字冲突。
+## 编解码示例
 
-## 1.3. 基本类型
+`User{no=1, name="Tars"}` 的顶层字段流共 8 字节。
 
-支持的基本类型包括以下：
-
-void ：只能在函数的返回值表示
-
-bool ：布尔类型，映射到 tars::Bool
-
-byte ：有符号字符，映射到 tars::Char
-
-short ：有符号短整型，映射到 tars::Short
-
-int ：有符号整型，映射到 tars::Int32
-
-long ：有符号长整型，映射到 tars::Int64
-
-float ：映射到 tars::Float
-
-double ：映射到 tars::Double
-
-string ：映射到 std::string，java:String
-
-unsigned byte ：无符号字符,c++映射到 unsigend char 其它版本 tars::Short
-
-unsigned short：无符号短整形 c++映射到 unsigned short 其它版本 tars::Int32
-
-Unsigned int:无符号整形 c++映射到 unsigned int 其它版本 tars::Int64
-
-## 1.4. 复杂类型
-
-### 1.4.1. 枚举
-
-枚举类型的定义如下：
-
-```
-enum TE
-{
-    E1,
-    E2,
-    E3
-};
+```text
+00 01  16 04 54 61 72 73
+│  │   │  │  └─ "Tars" 的 4 个字节
+│  │   │  └──── 字节数
+│  │   └─────── tag 1，String1
+│  └─────────── 数值 1
+└────────────── tag 0，Byte
 ```
 
-说明：
+将这个 User 作为 tag 2 的嵌套结构写入时，前面加 `2A`，末尾加 `0B`。可用 [Python 写入、Node.js 读取](../dev/tarsc/debug.md)复现顶层字段流。
 
-> - 枚举类型支持在指定枚举变量的值，例如支持：E1 = 1 这种定义方式；
+调用 `hello(1, "Tars")` 时，输入参数独立编号。请求的 `sBuffer` 为 `10 01 26 04 54 61 72 73`。如果方法返回 `"Hello, Tars"`，响应的 `sBuffer` 以 `06 0B` 开始，表示 tag 0 的字符串，长度为 11。
 
-> - 第一个定义的枚举类型值为 0，这里 E1 的值为 0；
+**参数编号**从 1 开始，输入和 `out` 共用声明顺序，tag 0 留给方法返回值。例如 `int getUser(long id, out UserInfo user)` 的响应里，业务返回值用 tag 0，`user` 用 tag 2。详见[接口与参数](../dev/tarsc/routing.md)。
 
-> - 枚举类型在 tars 文件定义后，通过 tars2cpp 生成以后，除了会生成相应的 enum 定义之外，会生成 etos 和 stoe 函数，将枚举值转换成字符串，以及将字符串转换成枚举值，在代码调试时会非常方便。
+## TCP 分帧
 
-> - 建议在 c++的 tars 文件中，所有接口都以 int 返回，且返回值在 tars 文件中以枚举来定义。
+```text
+[4 字节总长度 N][RequestPacket 或 ResponsePacket 的字段流，共 N − 4 字节]
+```
 
-### 1.4.2. 常量
+1. 缓冲区不足 4 字节时继续接收。按大端读取总长度 N，长度包含这 4 字节。
+2. 拒绝小于 4 或超过接收端上限的长度。缓冲区不足 N 字节时保留已有数据，等待余下部分。
+3. 取前 N 字节作为一帧，多余字节留给下一帧。解码标准包体时跳过长度头，读到 `sBuffer` 后再按方法签名解码。
 
-Tars 文件中可以定义常量，例如：
+长度字段只用于分帧。解码字符串和容器前还要检查长度、元素数量和剩余字节。使用已经封装完整帧的 SDK 接口时避免重复添加长度头。
+
+## 请求包
+
+`RequestPacket` 的 10 个字段均为 `require`。即使值为 0、空字符串或空容器，也要按定义编码。字段定义见 [RequestF.tars](https://github.com/TarsCloud/TarsProtocol/blob/a35c297d7fc2ece47428d661a2834a5a3521e5a0/tup/RequestF.tars)。
+
+| tag | 字段 | 类型 | 用途 |
+| --- | --- | --- | --- |
+| 1 | iVersion | short | 协议版本，Tars v1 为 1 |
+| 2 | cPacketType | byte | 普通调用为 0，单向调用为 1 |
+| 3 | iMessageType | int | 消息标志位 |
+| 4 | iRequestId | int | 关联请求与响应 |
+| 5 | sServantName | string | 对象名，如 `TestApp.HelloServer.HelloObj` |
+| 6 | sFuncName | string | 方法名，如 `hello` |
+| 7 | sBuffer | `vector<byte>` | 方法参数的编码结果 |
+| 8 | iTimeout | int | 超时时间，单位为毫秒 |
+| 9 | context | `map<string, string>` | 业务上下文 |
+| 10 | status | `map<string, string>` | 框架状态信息 |
+
+## 响应包
+
+标准 v1 调用使用 `ResponsePacket`。注意请求编号在请求中是 tag 4，在响应中是 tag 3。单向调用不等待响应。
+
+| tag | 字段 | 类型 | 约束 | 用途 |
+| --- | --- | --- | --- | --- |
+| 1 | iVersion | short | 必填 | 协议版本 |
+| 2 | cPacketType | byte | 必填 | 包类型 |
+| 3 | iRequestId | int | 必填 | 与请求编号匹配 |
+| 4 | iMessageType | int | 必填 | 消息标志位 |
+| 5 | iRet | int | 必填 | 框架返回码 |
+| 6 | sBuffer | `vector<byte>` | 必填 | 方法返回值与输出参数 |
+| 7 | status | `map<string, string>` | 必填 | 框架状态信息 |
+| 8 | sResultDesc | string | 可选 | 结果描述 |
+| 9 | context | `map<string, string>` | 可选 | 响应上下文 |
+
+## 消息类型与返回码
+
+`cPacketType` 决定是否等待响应。`iMessageType` 是可组合的位标志，普通消息为 0。下列取值来自 [BaseF.tars](https://github.com/TarsCloud/TarsProtocol/blob/a35c297d7fc2ece47428d661a2834a5a3521e5a0/servant/BaseF.tars)，具体功能依赖运行库和配置。
+
+| 位值 | 含义 | 位值 | 含义 |
+| --- | --- | --- | --- |
+| `0x01` | 哈希路由 | `0x02` | 灰度 |
+| `0x04` | 染色 | `0x08` | 统计采样 |
+| `0x10` | 异步消息 | `0x80` | 按 Set 名称选路 |
+| `0x100` | 调用链跟踪 | | |
+
+**先检查通信错误和框架返回码，再解码业务结果。** 例如 `iRet = -2` 表示服务端编码失败，而 `iRet = 0` 且方法返回 −2 可能表示查无订单。下表同时列出框架在客户端本地报告的错误，连接失败或超时时可能没有响应帧。
+
+| 代码 | 含义 |
+| --- | --- |
+| 0 | 框架处理成功 |
+| −1、−2 | 服务端解码、编码失败 |
+| −3、−4 | 方法、服务对象不存在 |
+| −5、−6 | 灰度重置、服务端排队超时 |
+| −7、−8 | 调用超时、代理连接失败 |
+| −9、−10 | 服务端过载、无可用节点 |
+| −11、−12、−13 | Set 调用非法、客户端解码失败、发送请求失败 |
+| −99 | 服务端未知错误 |
+
+## 附录：从旧 IDL 核对报文
+
+旧接口迁移时，先区分代码生成差异和字节变化。以下示例用于对照历史数据。完整语法见[编写 IDL](../dev/tarsc/idl.md)。
+
+- `0 require vector<byte> payload;` 传递变长字节。固定 16 字节的业务约束需单独校验。
+- `0 require byte payload[16];` 在当前 tarsc 的 C++ 目标中生成容器，没有独立的 `payloadLen`。
+- `0 require byte *payload;` 在该目标下会报 `expected field name`。迁移时保留字段编号，按[旧版 IDL 迁移检查](../dev/tarsc/idl.md#旧版-idl-迁移前检查)复测历史报文。
+
+下面四段声明放在同一个 `module` 中。枚举在线上使用数值，`E2` 在这里是 1。常量声明本身不产生字段。
+
+```
+enum TE { E1, E2, E3 };
+```
 
 ```
 const int a = 0;
-
-const string s = “abc”;
 ```
 
-说明：
-
-> - 由于 map，vector 没有描述常量的值，因此不支持 map，vector 的定义；
-
-### 1.4.3. 结构
-
-结构定义如下：
+`key` 影响对象比较，不会在字段流里添加排序键。若旧报文只有 `06 01 41`，`s` 为 `"A"`，缺失的 `i` 使用默认值 23。
 
 ```
-struct Test
-{
-    0  require  string s;
-    1  optional int  i = 23;
-};
-
+struct Test { 0 require string s; 1 optional int i = 23; };
 key[Test, s, i];
 ```
 
-说明：
-
-> - 第一列数字表示该字段的标识（tag），无论结构增减字段，该字段的值都不变，必须和相应的字段对应；
-
-> - Tag 的值必须要>=0 且<=255；
-
-> - require 表示该字段必选；
-
-> - optional 表示该字段可选；
-
-> - 对于 optional 字段，可以有一个缺省值，缺省值在编码时默认不打包；
-
-key 说明：
-
-> - 表示结构的小于比较符号，缺省时 Struct 是没有小于操作的，如果定义了 key，则生成小于比较符。
-
-key 详细说明：
-
-> - key[Struct, member…]：
-
-> - Struct：表示结构的名称
-
-> - Member：表示该结构的成员变量，可以有多个；
-
-> - 生成的小于比较操作符，按照 key 中成员变量定义的顺序进行优先<比较；
-
-> - 生成小于比较操作符以后，该结构就可以作为 map 的 key；
-
-其他说明：
-
-> - 在 Tars 的 c++语言中，对于结构而言，提供两个成员函数用于直接打印出结构的内容，可以用于调试和记录日志：
-
-> - ostream& display(ostream& \_os, int \_level=0)：直接打印结构的详细内容，主要用于调试；
-
-> - ostream& displaySimple(ostream& \_os, int \_level=0)：所有成员变量自动按照顺序以|分隔打印出来，用于记录日志；
-
-### 1.4.4. 序列
-
-序列用 vector 来定义，如下：
+`get` 返回 0 且输出空列表时，方法结果可编码为 `0C 19 0C`，依次为返回值 0、tag 1 的 List 和元素数 0。
 
 ```
-vector<int> vi;
+interface Demo { int get(out vector<map<int, string>> v); };
 ```
 
-### 1.4.5. 字典
-
-字典用 map 来定义，如下：
+独立模块中的 `get` 多了一个输入参数，输出 `v` 因而使用 tag 2。若返回 0 且 `v.s` 为 `"A"`，结果为 `0C 2A 06 01 41 0B`。结构体内部的 tag 0 和外层返回值的 tag 0 分属不同层级。
 
 ```
-map<int, string> m;
-```
-
-说明：
-
-> - 对于 struct，通常不能作为 map 的 key，因此 struct 没有大小比较符号；
-
-> - 如果需要 struct 能够作为 map 的 key，需要用 less 定义 struct 中成员的比较顺序；
-
-<!--
-### 1.4.6. 数组
-
-结构中可以定义数组类型，数组用[]来定义，如下：
-```
-byte m[5];
-```
-说明：
-> * 对数组类型，在C++生成代码中会同时生成数组长度mLen
-
-> * 对数组赋值后必须同时对数组长度赋值
-
-> * 在非c++版本中数组类型将翻译为vector<类型>
-
-> * byte m[5] 等价于定义vector<byte>:5
-
-### 1.4.7 指针
-
-结构中可以定义byte指针类型，指针用*来定义，如下：
-```
-byte *m;
-```
-指针类型使用时需要提前预分配内存块，指针需要内存时通过偏移指向预分配内存块，减少解码过程中的内存申请。
-
-说明：
-
-> * 对于指针类型，在c++代码中会同时生成mLen，用来指定指针长度。
-
-> * 对指针赋值后必须对长度mLen赋值
-
-> * 在非c++版本中指针类型将翻译为vector<类型>
-
-> * 含有指针类型的数据读取时BufferReader必须用MapBufferReader,同时需要提前设定指针指向内存的buffer -->
-
-### 1.4.7 嵌套
-
-任何 struct，map，vector 都可以嵌套；
-
-## 1.5. 接口
-
-接口定义如下，例如：
-
-```
-interface Demo
-{
-    int get(out vector<map<int, string>> v);
-
-    int set(vector<map<int, string>> v);
+module MemCache {
+    struct Key { 0 require string s; };
+    struct Value { 0 require string s; };
+    interface MemCacheI { int get(Key k, out Value v); };
 };
-
-```
-
-说明：
-
-> - 表示输出参数
-> - 接口定义后，通过自动代码生成工具 (如：tars2cpp)会生成同步接口和异步接口等代码
-
-## 1.6. 名字空间
-
-所有的 struct，interface 必须在名字空间中，例如：
-
-```
-module MemCache
-{
-    struct Key
-    {
-        0 require string s;
-    };
-
-    struct Value
-    {
-        0 require string s;
-    };
-
-    interface MemCacheI
-    {
-        int get(Key k, out Value v);
-
-        int set(Key k, Value v);
-    };
-};
-```
-
-说明：
-
-> - 名字空间不能嵌套;
-> - 可以引用其他名字空间,例如:Demo1::Key
-
-## 1.7. 引用
-
-一个 tars 文件可以 include 另外一个 tars 文件, 只需要在头部如下引用其他文件即可:
-`#include "other.tars"`
-
-即可引用其他 tars 文件中的结构体了
-
-# 2. <span id="chapter-2"></span>Tars 协议
-
-## 2.1. 数据编码
-
-### 2.1.1. 基本结构
-
-每一个数据由两个部分组成，如下图：
-
-```
-| 头信息 | 实际数据 |
-```
-
-而其中头信息包括以下几个部分：
-
-```
-| Type(4 bits) | Tag 1(4 bits) | Tag 2(1 byte) |
-```
-
-Tag 2 是可选的，当 Tag 的值不超过 14 时，只需要用 Tag 1 就可以表示；当 Tag 的值超过 14 而小于 256 时，Tag 1 固定为 15，而用 Tag 2 表示 Tag 的值。Tag 不允许大于 255。
-
-Type 表示类型，用 4 个二进制位表示，取值范围是 0~15，用来标识该数据的类型。不同类型的数据，其后紧跟着的实际数据的长度和格式都是不一样的，详见一下的类型表。
-
-Tag 由 Tag 1 和 Tag 2 一起表示。取值范围是 0~255，即该数据在结构中的字段 ID，用来区分不同的字段。
-
-### 2.1.2. 编码类型表
-
-注意，这里的类型与 tars 文件定义的类型是两个不同的概念，这里的类型只是标识数据存储的类型，而不是数据定义的类型。
-
-| 取值 | 类型           | 备注                                                                                                          |
-| ---- | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| 0    | int1           | 紧跟 1 个字节整型数据                                                                                         |
-| 1    | int2           | 紧跟 2 个字节整型数据                                                                                         |
-| 2    | int4           | 紧跟 4 个字节整型数据                                                                                         |
-| 3    | int8           | 紧跟 8 个字节整型数据                                                                                         |
-| 4    | float          | 紧跟 4 个字节浮点型数据                                                                                       |
-| 5    | double         | 紧跟 8 个字节浮点型数据                                                                                       |
-| 6    | String1        | 紧跟 1 个字节长度，再跟内容                                                                                   |
-| 7    | String4        | 紧跟 4 个字节长度，再跟内容                                                                                   |
-| 8    | Map            | 紧跟一个整型数据表示 Map 的大小，再跟[key, value]对列表                                                       |
-| 9    | List           | 紧跟一个整型数据表示 List 的大小，再跟元素列表                                                                |
-| 10   | 自定义结构开始 | 自定义结构开始标志                                                                                            |
-| 11   | 自定义结构结束 | 自定义结构结束标志，Tag 为 0                                                                                  |
-| 12   | 数字 0         | 表示数字 0，后面不跟数据                                                                                      |
-| 13   | SimpleList     | 简单列表（目前用在 byte 数组），紧跟一个类型字段（目前只支持 byte），紧跟一个整型数据表示长度，再跟 byte 数据 |
-
-### 2.1.3. 各类型详细描述
-
-1.基本类型（包括 int1、int2、int4、int8、float、double）
-
-头信息后紧跟数值数据。char、bool 也被看作整型。所有的整型数据之间不做区分，也就是说一个 short 的值可以赋值给一个 int。
-
-2.数字 0
-
-头信息后不跟数据，表示数值 0。所有基本类型的 0 值都可以这样来表示。
-
-这是考虑到数字 0 出现的概率比较大，所以单独提一个类型，以节省空间。
-
-3.字符串（包括 String1、String4）
-
-String1 跟一个字节的长度（该长度数据不包括头信息），接着紧跟内容。
-
-String4 与之类似。
-
-4.Map
-
-紧跟一个整形数据（包括头信息）表示 Map 的大小，然后紧跟[Key 数据（Tag 为 0），Value 数据（Tag 为 1）]对列表。
-
-5.List
-
-紧跟一个整形数据（包括头信息）表示 List 的大小，然后紧跟元素列表（Tag 为 0）
-
-6.自定义结构开始
-
-自定义结构开始标志，后面紧跟字段数据，字段按照 tag 升序顺序排列
-
-7.自定义结构结束
-
-自定义结构结束标志，Tag 为 0
-
-### 2.1.4 对象持久化
-
-对于自定义结构的持久化，由开始标志与结束标志来标识。
-
-比如如下结构定义：
-
-```
-struct TestInfo
-{
-    1  require  int    ii  = 34;
-    2  optional string s   = "abc";
-};
-
-struct TestInfo2
-{
-    1  require TestInfo  t;
-    2  require int       a = 12345;
-};
-
-```
-
-其中，默认的 TestInfo2 结构编码后结果为：
-
-![tars](../assets/tars_tupstruct.png)
-
-## 2.2. 消息格式
-
-TUP 底层协议完全采用 Tars 定义，与 Tars 的底层数据包定义一致，其中 require 的字段为 TUP 必须的字段，optional 为访问 Tars 服务时额外需要用到的字段。
-
-### 2.2.1. 请求包
-
-```
-//请求包体
-struct RequestPacket
-{
-    1  require short        iVersion;         //版本号
-    2  optional byte        cPacketType;      //包类型
-    3  optional int         iMessageType;     //消息类型
-    4  require int          iRequestId;       //请求ID
-    5  require string       sServantName;     //servant名字
-    6  require string       sFuncName;        //函数名称
-    7  require vector<byte> sBuffer;          //二进制buffer
-    8  optional int         iTimeout;         //超时时间（毫秒）
-    9  optional map<string, string> context;  //业务上下文
-    10 optional map<string, string> status;   //框架协议上下文
-};
-```
-
-### 2.2.2. 响应包
-
-```
-//响应包体
-struct ResponsePacket
-{
-    1 require short         iVersion;       //版本号
-    2 optional byte         cPacketType;    //包类型
-    3 require int           iRequestId;     //请求ID
-    4 optional int          iMessageType;   //消息类型
-    5 optional int          iRet;           //返回值
-    6 require vector<byte>  sBuffer;        //二进制流
-    7 optional map<string, string> status;  //协议上下文
-    8 optional string       sResultDesc;    //结果描述
-};
-
-//返回值
-const int TAFSERVERSUCCESS       = 0;       //服务器端处理成功
-const int TAFSERVERDECODEERR     = -1;      //服务器端解码异常
-const int TAFSERVERENCODEERR     = -2;      //服务器端编码异常
-const int TAFSERVERNOFUNCERR     = -3;      //服务器端没有该函数
-const int TAFSERVERNOSERVANTERR  = -4;      //服务器端没有该Servant对象
-const int TAFSERVERRESETGRID     = -5;      //服务器端灰度状态不一致
-const int TAFSERVERQUEUETIMEOUT  = -6;      //服务器队列超过限制
-const int TAFASYNCCALLTIMEOUT    = -7;      //异步调用超时
-const int TAFINVOKETIMEOUT       = -7;      //调用超时
-const int TAFPROXYCONNECTERR     = -8;      //proxy链接异常
-const int TAFSERVEROVERLOAD      = -9;      //服务器端超负载,超过队列长度
-const int TAFADAPTERNULL         = -10;     //客户端选路为空，服务不存在或者所有服务down掉了
-const int TAFINVOKEBYINVALIDESET = -11;     //客户端按set规则调用非法
-const int TAFCLIENTDECODEERR     = -12;     //客户端解码异常
-const int TAFSERVERUNKNOWNERR    = -99;     //服务器端位置异常
 ```

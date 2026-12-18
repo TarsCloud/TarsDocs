@@ -1,9 +1,14 @@
 # 使用指南
+
+> 使用下文的锁定工具前，先按[版本选择](../tarsc/versions.md)核对 SDK 或已安装包。只有包含 tarsc.lock 和配套安装脚本的版本才能执行 --resolve。旧版请沿用原构建入口，或单独生成后检查运行库兼容性。
+
+下文保留已发布版本和历史 Go 工具链的安装方式。从 TarsGo 源码构建时优先按[项目锁安装 tars2go](tarsc.md)。当前启动器可运行 `tars2go --install-tarsc` 准备编译器。已有锁的项目不要用 @latest 覆盖团队固定版本。
+
 ### 服务端
 
 #### **tars协议**
 
-有关 tars 协议的更多详细信息, 请查看 [Tars协议](../../base/tars-protocol.md)
+接口文件的语法见[编写 IDL](../tarsc/idl.md)。需要分析请求和响应报文时，参见 [Tars 二进制协议](../../base/tars-protocol.md)。
 
 ```text
 module TestApp
@@ -836,4 +841,4 @@ func ZipkinClientFilter() tars.ClientFilter {
 
 详细代码参见 TarsGo/tars/plugin/zipkintracing 完整的 zipkin tracing 的客户端和服务端例子，详见 TarsGo/examples 下面的 ZipkinTraceClient 和 ZipkinTraceServer
 
-参见 [Go 统一编译器预览指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。
+参见 [Go 统一编译器接入指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。

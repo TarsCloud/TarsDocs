@@ -1,5 +1,7 @@
 # 简介
 
+已有框架项目先检查 [Composer 生成配置](Framework/tars2php.md)。只想验证扩展、序列化和跨语言调用时，按 [PHP CLI 示例](../tarsc/php.md)启动单请求服务。
+
 TARS是基于名字服务，使用TARS二进制协议的高性能RPC开发框架。TARS提供服务调度监控一体化运营平台，实现运维半托管。
 
 TARS拥有如下优秀特性:

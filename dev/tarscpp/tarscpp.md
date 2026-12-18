@@ -1,5 +1,7 @@
 # 目录
 
+文中的安装路径对应旧版 SDK。当前 CMake 构建可保留 tars2cpp 目标，先按[安装与校验](tarsc.md)准备编译器。只想跑通一个请求时，使用[本机客户端与服务端](../tarsc/cpp.md)，再接入框架工程。
+
 > - [创建服务](#chapter-1)
 > - [服务实现](#chapter-2)
 > - [服务编译](#chapter-3)
@@ -9,7 +11,7 @@
 
 ## 1 <span id="chapter-1"></span> 创建服务
 
-请务必先阅读 [concept](../base/tars-concept.md) and [spec](../dev/tarscpp/tars-spec.md)
+请务必先阅读 [concept](../../base/tars-concept.md) and [spec](tars-spec.md)
 
 ```text
 /usr/local/tars/cpp/script/cmake_tars_server.sh [App] [Server] [Servant]
@@ -37,7 +39,7 @@ make -j4
 
 ### tars 接口文件
 
-定义 tars 接口文件的语法和使用，参见 [tars_tup](../base/tars-tup.md)
+接口文件定义方法、参数和返回值，语法见[编写 IDL](../tarsc/idl.md)。
 
 如下：
 

@@ -13,7 +13,13 @@ docker build . -f base-compiler.Dockerfile -t tarscloud/base-compiler:master --b
 docker push tarscloud/base-compiler:master
 ```
 
-**注意base-compiler镜像内部的tarscpp/php/go等各语言版本都是最新版本, 使用的时候请注意!**
+构建前记录基础镜像摘要和镜像内的 SDK 版本。使用 .tars 接口时，在实际运行生成任务的容器里按[项目锁](../dev/tarsc/versions.md)核对 tarsc。交叉编译时，生成器要匹配运行它的容器架构，业务二进制则匹配部署节点。不要把开发机上的 macOS 程序直接复制进 Linux 镜像。
+
+## 单独运行 IDL 编译器
+
+只需把 .tars 转成源码时，可使用 TarsDocker 源码中的 compiler/build-tarsc.py。先运行 `python3 compiler/build-tarsc.py --help`。用 --lock 指定可信锁文件，--assets 指向包含对应 Linux ZIP 的目录，用 --arch 选择 amd64、arm64 或 armv7。脚本先校验 ZIP 和可执行文件的摘要，再从 compiler/tarsc.Dockerfile 构建镜像。
+
+该镜像以 tarsc 为入口，工作目录是 /work。将包含 IDL 的目录挂载到 /work，传入[生成参数](../dev/tarsc/README.md)，让输出留在挂载目录。镜像不含语言 SDK，生成后的编译和链接在业务构建环境完成。多团队交付可将[描述文件和版本清单](../dev/tarsc/multi-team.md)作为构建输入。
 
 ## 工具
 

@@ -1,5 +1,7 @@
 # TarsGo 开发环境部署
 
+下文保留已发布版本和历史 Go 工具链的安装方式。从 TarsGo 源码构建时优先按[项目锁安装 tars2go](../dev/tarsgo/tarsc.md)。当前启动器可运行 `tars2go --install-tarsc` 准备编译器。已有锁的项目不要用 @latest 覆盖团队固定版本。
+
 ## 目录
 
 > * [环境依赖](#环境依赖)

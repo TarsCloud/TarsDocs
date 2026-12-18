@@ -188,7 +188,7 @@ public class App {
 
 ## 服务发布
 
-HTTP服务发布的的流程和[Tars服务发布](dev/tarsjava/tars-quick-start.md)的流程类似，区别在于服务部署的时候，协议选择非TARS协议，具体设置如下图所示：
+HTTP服务发布的的流程和[Tars服务发布](tars-quick-start.md)的流程类似，区别在于服务部署的时候，协议选择非TARS协议，具体设置如下图所示：
 
 ![tars-deployment-http](../../assets/tars-deployment-http.png)
 

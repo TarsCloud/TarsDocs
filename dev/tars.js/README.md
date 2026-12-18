@@ -1,5 +1,7 @@
 # Tars.js
 
+已有脚手架使用 [npm run generate 与 tars2node](tars2node.md)。新工程先选 [JavaScript](../tarsc/nodejs.md) 或 [TypeScript](../tarsc/typescript.md)，按相同的运行时模式生成共享模型和服务代理。
+
 随着互联网的发展，越来越多的业务不仅仅由单一节点（或是单一语言）就可承载，而是趋向多语言分布式协同开发（如接入层由 Node.js 完成，逻辑（数据）层由 C++/GO/Python 实现）并由此组成大型异构系统。
 
 我们基于 Tars 体系研发出 Tars.js 以便用户在不改变异构系统整体架构的情况下快速搭建（迁移） Node.js 服务，并可非常方便的将原来的单一服务拆分为多个（逻辑）子服务。

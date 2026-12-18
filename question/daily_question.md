@@ -1,3 +1,5 @@
+生成代码失败可先按[编译器排错](../dev/tarsc/faq.md)核对实际版本与输出目录。两个团队分别生成成功、合并时失败，检查[同名依赖](../dev/tarsc/multi-file.md)和[输入描述的版本组合](../dev/tarsc/multi-team.md)。
+
 20200615 
 
 https://my.oschina.net/u/4021301/blog/4311402

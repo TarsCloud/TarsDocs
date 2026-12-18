@@ -1,5 +1,7 @@
 # TARS-WEBSOCKET-SERVER的说明
 
+本页沿用框架工程的目录结构。如果服务需要调用 .tars 接口，先按[Composer 配置与编译器安装](../Framework/tars2php.md)准备工具。检查生成目录、命名空间和 withServant，客户端与服务端分别生成。
+
 ## 目录结构说明
 
 1. clients

@@ -1,5 +1,7 @@
 # TarsRust 常见问题
 
+**先检查 examples/interop/build.rs。** 例如 TarsRust 9503708 在仓库内的 protoc 目录启动 Go，需要安装 Go 并保留该目录，直接运行 `cargo build --locked -p tars-interop`。采用 compiler.rs 和 tarsc.lock 的版本才使用下文的安装脚本，解析失败不会自动改用 Go。独立 Cargo 工程可按 [Rust 示例](../tarsc/rust.md)直接生成并引入模块。
+
 ## 执行 cargo build 后找不到 hello-server
 
 工作区默认构建 `tars`。从根目录执行 `cargo build --locked -p hello-rs --bins`，检查 `target/debug`，并核对 `CARGO_TARGET_DIR` 是否覆盖了默认位置。
@@ -10,7 +12,7 @@
 
 ## 编译器冲突或找不到 Go
 
-检查 `TARSC_EXECUTABLE` 和 `TARSC_BIN`，两个变量不能指向不同程序。没有预置 SDK、锁文件或外部工具时，默认生成流程可能需要 Go。三语言测试还要编译 Go 测试程序，单独提供 tarsc 无法替代这一步。
+检查 `TARSC_EXECUTABLE` 和 `TARSC_BIN`，两个变量不能指向不同程序。在 TarsRust 根目录执行 `sh scripts/install-tarsc.sh --resolve`。若报 Missing tarsc，先按[安装步骤](tarsc.md)准备锁定的程序。若报 SHA256 mismatch，检查指定路径、宿主机架构与锁文件。锁定版构建脚本不再启动 Go 来编译 tarsc。三语言测试还要编译 Go 测试程序，单独提供 tarsc 无法替代这一步。
 
 ## 服务在监听，客户端却连不上
 

@@ -1,4 +1,8 @@
-# Android、C、C#、Swift 和 Objective-C
+# 平台示例附录
+
+首次接入请先选择语言。下文列出各生成模式的文件清单和运行验证。
+
+[Android](android.md) · [C#](csharp.md) · [Swift](swift.md) · [Objective-C](objc.md) · [C](c.md) · [Windows C++](../tarscpp/windows.md)
 
 以下命令都使用 [Hello.tars](Hello.tars)。每种模式写到不同目录，以免旧代理混入仅包含模型的构建。
 
@@ -176,7 +180,7 @@ gen/objc/TestAppHello.h
 gen/objc/TestAppHello.m
 ```
 
-将 `TestAppHello.h` 和 `TestAppHello.m` 加入启用 ARC 的 Foundation 工程，创建 `TestAppUser *user = [TestAppUser new];` 并设置 no 和 name。默认代理仍为占位实现。使用 TarsObjectV2 的旧项目请查阅[兼容模式说明](../tarsc-other-tools.md)。
+将 `TestAppHello.h` 和 `TestAppHello.m` 加入启用 ARC 的 Foundation 工程，创建 `TestAppUser *user = [TestAppUser new];` 并设置 no 和 name。默认代理仍为占位实现。使用 TarsObjectV2 的旧项目请查阅[ARC 与非 ARC 迁移步骤](../tarsios/migration.md)。
 
 ## 遇到异步错误怎么办
 
@@ -187,3 +191,7 @@ C# 应在 await 调用点处理传输函数抛出的异常。命令行[本地分
 沿用本页同步 getUser 的绑定方式，服务端要实现 getUsers 并初始化 out 列表。客户端可用 `proxy.getUsers(new List<long>{43,42,43}, out batch)`，其中 batch 的类型为 `List<Demo.UserInfo>`。先判断业务码，再检查条数和顺序。空请求应返回空列表。异步方法只返回业务码。
 
 旧生成器处理枚举列表或多层容器时，可能只写出元素数量，接收端报 Required field not found。升级后把生成的模型和 TarsCodec.cs 一起替换，重新编译。先用一个非零枚举、两个子列表、本地 WriteTo 和 ReadFrom 验证，再接入其他语言。支持范围见[复杂类型表](types.md)。
+
+## 接入共享 IDL
+
+先选择编解码、本地分发或 Android 客户端对应的生成模式。从[多文件构建](multi-file.md)核对输入和生成目录，再按[命名规则](naming.md)检查冲突。团队独立发版时参考[订单与支付工程](commerce.md)和[版本锁定与回滚](multi-team.md)。

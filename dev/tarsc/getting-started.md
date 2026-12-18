@@ -1,8 +1,10 @@
-# 获取示例与接入独立项目
+# 从空目录准备独立工程
+
+只想生成一个文件时，按[五分钟上手](quickstart.md)执行即可。这里准备编译和运行所需的最小工程。
 
 ## 已有业务工程，只需要生成代码
 
-[安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 保存到项目根目录，然后从[语言速查表](README.md)选择一条命令。仅生成代码无需下载 Tars 总仓库。先写入独立目录，避免覆盖手写文件。
+在项目的独立输出目录试跑[对应语言的命令](README.md)。以 C++ 为例，在 [Hello.tars](Hello.tars) 所在目录执行。
 
 ```sh
 tarsc --cpp_out=gen/cpp Hello.tars
@@ -59,15 +61,31 @@ go build -mod=mod -o hello-client ./cmd/client
 
 在另一个终端进入同一目录执行 `./hello-client`，预期打印 `Hello, Tars 42`。按 Ctrl+C 停止服务。若使用自己的 go.mod 模块名，请同步调整两个入口中的 import 路径。Java 用户参见 [Maven 独立工程](java.md)，另有 [TypeScript](typescript.md) 和 [Rust](rust.md) 的独立项目步骤。
 
-## 从 Tars 总仓库直接运行
+## 从空目录跑通 Go 两端
 
-已有工作区时跳过 clone，在总仓库根目录初始化所需子模块。以下命令适用于新检出且已包含本手册的版本。若当前版本还没有 demo 目录，请使用包含本手册的 docs 检出，并设置 TARS_ROOT。
+准备 Git、Bash 和满足下述两个 go.mod 的 Go 工具链。直接检出三个同级目录，避免总仓库固定的旧 docs 或未注册的 protoc 子模块。以下选择含示例的 TarsDocs master、TarsGo 的指定提交和编译器的指定提交。需要重复构建时记录 docs 的完整提交。
 
 ```sh
-git clone https://github.com/TarsCloud/Tars.git
-cd Tars
-git submodule update --init docs go protoc
+git clone --depth 1 --branch master https://github.com/TarsCloud/TarsDocs.git docs
+git clone https://github.com/TarsCloud/TarsGo.git go
+git -C go checkout --detach 03fd9f416567a321df57c6a7930cf56964412ef9
+git clone https://github.com/TarsCloud/protoc.git protoc
+git -C protoc checkout --detach ef70e0959007e8a25d085f779890f00a8b4ceeba
+git -C docs rev-parse HEAD
+test -f docs/dev/tarsc/demo/run.sh
+(cd protoc && go build -o tarsc ./cmd/tarsc)
 ```
+
+两个终端都从刚才的父目录执行以下两行，然后分别运行[服务端和客户端](demo/README.md)。已有工作区也可沿用这两个变量，缺少某个目录时只补齐对应检出。
+
+```sh
+export TARS_ROOT="$PWD"
+export TARSC_DEMO="$TARS_ROOT/protoc/tarsc"
+```
+
+## 从 Tars 总仓库直接运行
+
+以下子模块命令仅用于已在 .gitmodules 注册相应路径的总仓库。先检查 git submodule status 和[各 SDK 的版本条件](versions.md)，单独检出请直接使用对应 SDK 目录。
 
 已有编译器可以省去 protoc。根据目标执行下表中对应的命令。使用 Go 服务或 Go 客户端联调时还需要 go 子模块。只运行 C、C#、Swift 和 Objective-C 的本机检查无需 Go 服务。
 

@@ -1,6 +1,6 @@
 # 目录
 
-> [TarsCpp 使用统一编译器（预览）](../../dev/tarscpp/tarsc.md)
+> [TarsCpp 使用统一编译器](../../dev/tarscpp/tarsc.md)
 
 > * [1.环境搭建](#main-chapter-1)
 > * [2.服务命名](#main-chapter-2)
@@ -94,7 +94,7 @@ HelloServer.h HelloServer.cpp Hello.tars HelloImp.h HelloImp.cpp CMakeLists
 
 ### 5.1.2. tars接口文件
 
-定义tars接口文件的语法和使用，参见tars_tup.md。
+接口文件定义方法、参数和返回值，语法见[编写 IDL](../../dev/tarsc/idl.md)。
 
 如下：
 

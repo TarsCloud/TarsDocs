@@ -1,13 +1,19 @@
-# 把 IDL 生成接入工程构建
+# 集成到现有工程
 
 把 IDL 看作需要版本管理的输入。构建应先取得项目锁定的 tarsc 和对应 SDK，再生成、编译，最后运行应用。先在独立目录验证一次，再接入已有任务。
+
+## 生成哪些文件
+
+- 只需要模型时，把公共类型放在单独的 IDL 中。只部署客户端或服务端时，先查[按端生成](examples.md#只要类型客户端或服务端)。
+- 有 `#include` 时，搜索目录负责找到引用。若还要生成被引用的文件，请把它们也列为输入，见[公共类型示例](examples.md#引用公共类型)。
+- 多个语言共用一批输入时，可以[一次输出到不同目录](examples.md#批量生成并指定目录)。在 CI 里[核对生成清单](examples.md#在-ci-中生成并核对文件)，防止漏交付。
 
 ## 选择入口
 
 | 工程 | 何时生成 | 怎样接入 |
 | --- | --- | --- |
 | CMake | 编译依赖该头文件的目标之前 | [add_custom_command](cpp.md)，把头文件加入 target_sources，依赖编译器和全部 IDL |
-| GNU Make | 输入变化或输出缺失时 | [两文件规则](examples.md)，记录并载入传递依赖 |
+| GNU Make | 输入变化或输出缺失时 | [两文件规则](examples.md#用-make-跟踪引用变化)，记录并载入传递依赖 |
 | Go | 显式运行 go generate 或构建脚本 | [导入前缀](go.md)由 go.mod 模块名和生成目录组成。go build 不会自动执行 go generate |
 | Gradle | Java 或 Kotlin 编译前 | 使用 [SDK 的生成任务](../tarsc-jvm-rust.md)或把输出注册成源码目录并声明编译任务依赖。不要同时生成同包同名的 Java 和 Kotlin 类 |
 | Maven | clean 后、compile 前 | [完整 POM](java.md)只负责注册源码目录。必须单独调用编译器，mvn clean compile 会删除上次产物 |
