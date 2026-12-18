@@ -13,6 +13,7 @@
 > - [简介](#chapter-1)
 > - [支持平台](#chapter-2)
 > - [支持语言](#chapter-3)
+> - [移动端与 C# 开发](#mobile-dotnet)
 > - [子模块](#chapter-4)
 > - [License](#chapter-5)
 
@@ -51,6 +52,17 @@ Tars 详细介绍参见 [目录](SUMMARY.md)。
 - Go
 - [Python](dev/tarspython/README.md)
 - [Rust](dev/tarsrust/README.md)
+
+## 移动端与 C# 开发 <span id="mobile-dotnet"></span>
+
+下表区分代码生成和网络调用能力。运行库要求见[配套版本](dev/tarsc/versions.md)。
+
+| 开发指南 | IDL 生成与编解码 | 网络 RPC 客户端 | RPC 服务端 |
+| --- | --- | --- | --- |
+| [Android](dev/tarsandroid/README.md) | Java 模型与字段编解码，可供 Kotlin 调用 | Tars v1 TCP 直连 | 无 |
+| [iOS · Swift](dev/tarsios/README.md) | Codable 模型，TarsKit 支持标量和字节向量 | 无配套实现 | 无 |
+| [iOS · Objective-C](dev/tarsios/objc.md) | Foundation 模型，旧 TUP 需兼容运行库 | 默认代理是占位实现 | 无 |
+| [C#](dev/tarscsharp/README.md) | .NET 模型与字段编解码，旧 TUP 另行接入 | 无，示例为进程内调用 | 无 |
 
 ## 子模块 <span id="chapter-4"></span>
 

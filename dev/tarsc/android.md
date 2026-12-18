@@ -1,5 +1,7 @@
 # Android 使用指南
 
+工程接入、示例与排错见[开发指南](../tarsandroid/README.md)。
+
 ## 环境准备
 
 [安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要 JDK 21 和 [Android 运行库](../tarsandroid/install.md)。这里生成直连客户端。

@@ -28,7 +28,7 @@ interface Hello
 
 ### 1.2. 编译接口文件
 
-在 hello.tars 所在目录执行 `tarsc --cpp_out=. hello.tars`，客户端和服务端都包含生成的 hello.h。使用 SDK 安装的 tars2cpp 时，原命令 `/usr/local/tars/cpp/tools/tars2cpp hello.tars` 仍可保留。
+在 `Hello.tars` 所在目录执行 `tarsc --cpp_out=. Hello.tars`。客户端和服务端都包含生成的 `Hello.h`。
 
 ### 1.3. 接口实现
 
@@ -44,7 +44,7 @@ HelloImp.h
 #include "Hello.h"
 
 /**
- * HelloImp继承hello.h中定义的Hello对象
+ * HelloImp继承Hello.h中定义的Hello对象
  *
  */
 class HelloImp : public TestApp::Hello
@@ -446,7 +446,7 @@ HelloServer --config=config.conf
 
 ## 2. C++客户端
 
-客户端可以不用写任何协议通信代码即可完成远程调用。客户端代码同样需要包含 hello.h 文件。
+客户端可以不用写任何协议通信代码即可完成远程调用。客户端代码同样需要包含 Hello.h 文件。
 
 ### 2.1. 通信器
 

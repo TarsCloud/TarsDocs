@@ -1,5 +1,7 @@
 # 用 .NET 8 运行 Hello
 
+本例只验证字段读写和进程内调用。旧版命名参数包另见 [TUP 示例](tup.md)。
+
 在空目录放入 [Hello.tars](../tarsc/Hello.tars) 和 [Check.cs](../tarsc/demo/Check.cs)，安装 .NET 8 SDK，确保 PATH 中有 tarsc。下面使用 Bash。PowerShell 中将 cp 那行替换为 `Copy-Item Check.cs App/Program.cs`。
 
 ```sh

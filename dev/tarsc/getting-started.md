@@ -70,7 +70,7 @@ git clone --depth 1 --branch master https://github.com/TarsCloud/TarsDocs.git do
 git clone https://github.com/TarsCloud/TarsGo.git go
 git -C go checkout --detach 03fd9f416567a321df57c6a7930cf56964412ef9
 git clone https://github.com/TarsCloud/protoc.git protoc
-git -C protoc checkout --detach ef70e0959007e8a25d085f779890f00a8b4ceeba
+git -C protoc checkout --detach 35db950659c4c50cd20b38a0421dc54b7c2c010c
 git -C docs rev-parse HEAD
 test -f docs/dev/tarsc/demo/run.sh
 (cd protoc && go build -o tarsc ./cmd/tarsc)

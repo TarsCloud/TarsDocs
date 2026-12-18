@@ -123,4 +123,4 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n demo.handbook/demo.Probe
 ```
 
-应在屏幕上看到 `Hello, Tars`。未启动服务时显示 `RPC failed`，通过 `adb logcat -s TarsProbe` 查看原因。仅在专用模拟器上卸载本例 `adb uninstall demo.handbook`。切换依赖后重新构建并安装。
+应在屏幕上看到 `Hello, Tars`。未启动服务时显示 `RPC failed`，通过 `adb logcat -s TarsProbe` 查看原因。要显示多条结果，可继续做[用户列表查询](examples.md)。仅在专用模拟器上卸载本例 `adb uninstall demo.handbook`。切换依赖后重新构建并安装。

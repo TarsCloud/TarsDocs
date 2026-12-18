@@ -1,5 +1,7 @@
 # C# 使用指南
 
+工程接入、示例与排错见[开发指南](../tarscsharp/README.md)。
+
 ## 环境准备
 
 [安装 tarsc](install.md)，将 [Hello.tars](Hello.tars) 放在项目根目录。编译或运行示例还需要 [.NET 8 SDK](../tarscsharp/quickstart.md) 或示例脚本需要的 Mono 与 Roslyn。示例在进程内分发请求。

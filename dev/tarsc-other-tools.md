@@ -36,28 +36,20 @@ done
 
 兼容参数包括 `--base-package=org.example`、`--extends-package=com.tars`、`--not-force-array`、`--check-default=true`、`--with-JavaBeanRule` 和 `--include`。默认 vector 使用数组，启用列表模式后 vector<byte> 仍为 byte[]。新命令通过 `--android_opt=base-package=org.example,not-force-array=true` 传入选项。字符集由运行时流设置。旧版生成的对象比较、克隆和哈希辅助方法未移植。
 
-## C++ 兼容工具
+## TarsCpp
 
-Tars IDL 的兼容入口由 Go 版 tarsc 提供，见下表。只有处理 .proto 才需要 [compat/cpp](https://github.com/TarsCloud/protoc/tree/v1.1.0/compat/cpp/) 中的 pb2tarscpp。先安装 CMake 3.16+、C++17 工具链、Protobuf 开发包和 libprotoc，在编译器仓库根目录执行。
+在 [TarsCpp 构建指南](tarscpp/tarsc.md) 中安装锁定的宿主机 `tarsc` 并设置 PATH。在包含 `Hello.tars` 的目录运行以下命令。
 
 ```bash
-cmake -S compat/cpp -B build/compat -DTARS_PROTOBUF=ON
-cmake --build build/compat --target pb2tarscpp --parallel 3
-cmake --install build/compat --prefix "$PWD/build/sdk"
+tarsc --cpp_out=gen --manifest_out=gen/files.json Hello.tars
+tarsc --cpp_out=os=true:models Hello.tars
+tarsc --descriptor_set_out=hello.json --include_imports Hello.tars
 ```
 
-独立构建默认开启插件，安装在 build/sdk/tools 下。这个目录没有旧 IDL 工具。test/compat/p6/compare.sh 需要两套包含 tars2case 等命令的历史工具目录，验证当前生成器用上文的 run.sh。
+第一条命令生成 `gen/Hello.h` 和输出清单。第二条只生成数据类型，适合只需编解码的项目。第三条导出含引用的 JSON 描述文件。
 
-| 旧命令 | 处理方式 |
-| --- | --- |
-| `tars2c --dir=gen Sample.tars` | Go 版 `tarsc --c_out=gen Sample.tars` 生成 Sample.c 和 Sample.h。使用 Tars_c.h 和 Tars_c.c，支持 --header、--include 和 --check-default=false |
-| `tars2android --dir=gen Sample.tars` | 使用 Go 版 tarsc 生成 Android Java 结构体、枚举、常量和 TUP 编解码。默认包为 prx.Demo。[client 模式](tarsc/others.md)支持直连和 Future，依赖旧 Agent 的工程需保留旧 SDK 或迁移 |
-| `tars2case --json Sample.tars` 或 `tars2case --web Sample.tars` | 1.1.0-dev.2 和 v1.1.0 源码可用 [case 子命令](tarsc/tools.md)，1.0.0 仍需保留旧工具 |
-| `tarsmerge --out=merged.tars Box.tars` | 已安装别名时可保留原命令，也可直接执行 `tarsc merge --out=merged.tars Box.tars` |
-| `tars2cs` 和 `tars2oc` | Go 版 tarsc 按类型生成编解码，分别依赖 Tup.Tars 和 TarsObjectV2.h。均不生成 RPC |
-| `tools/tars2php` | 旧 C++ 工具和纯 PHP 运行库已移除。Composer 与普通 CLI 均使用 phptars 的 `TARS_Struct`。普通模式将接口和代理写到同一文件，客户端需配置服务名 |
-| `pb2tarscpp` | 由 Google protoc 调用的 [Protobuf 插件](tarscpp/tars-protobuf.md)，继续使用 .proto 流程 |
-| `tars2cpp`、`tars2node` | 统一编译器别名 |
-| `tools/tars2python` | 已移除旧 C++ 工具。Python wheel 仍提供 `tars2py` 和 `tars2python`，使用 tars.kernel。依赖 tars.__rpc 或 --base-package 的项目需保留旧版 SDK |
+用 `tarsc case --json Hello.tars` 或 `tarsc case --web Hello.tars` 生成接口测试数据。用 `tarsc merge --out=merged.tars Hello.tars` 合并引用。运行 `tarsc --list-langs` 查看其他语言目标，例如 C 使用 `--c_out`，Node.js 使用 `--node_out`。
 
-[最小 IDL](https://github.com/TarsCloud/protoc/blob/main/test/compat/p6/Sample.tars) · [复测脚本](https://github.com/TarsCloud/protoc/blob/main/test/compat/p6/run.sh)
+处理 `.proto` 文件时，在 TarsCpp 构建中启用 `-DTARS_PROTOBUF=ON`，由 Google `protoc` 调用 `pb2tarscpp`。
+
+[Protobuf 构建步骤](tarscpp/tars-protobuf.md)

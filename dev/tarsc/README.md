@@ -26,3 +26,14 @@
 - 需要网络调用时，先查[语言能力与验证范围](capabilities.md)，再用[本机示例](demo/README.md)验证两端。
 - 要改变生成范围、包名或运行库，查[语言专属参数](options.md)。多个文件共用类型时，按[多文件与模块引用](multi-file.md)组织输入。
 - 想把命令加入构建，按[工程实践](practice.md)选择现有项目或独立示例。
+
+## 移动端与 C# 开发
+
+下表区分代码生成和网络调用能力。运行库要求见[配套版本](versions.md)。
+
+| 开发指南 | IDL 生成与编解码 | 网络 RPC 客户端 | RPC 服务端 |
+| --- | --- | --- | --- |
+| [Android](../tarsandroid/README.md) | Java 模型与字段编解码，可供 Kotlin 调用 | Tars v1 TCP 直连 | 无 |
+| [iOS · Swift](../tarsios/README.md) | Codable 模型，TarsKit 支持标量和字节向量 | 无配套实现 | 无 |
+| [iOS · Objective-C](../tarsios/objc.md) | Foundation 模型，旧 TUP 需兼容运行库 | 默认代理是占位实现 | 无 |
+| [C#](../tarscsharp/README.md) | .NET 模型与字段编解码，旧 TUP 另行接入 | 无，示例为进程内调用 | 无 |

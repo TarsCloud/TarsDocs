@@ -6,6 +6,8 @@
 
 # 介绍
 
+先按 [tarsc 构建指南](tarsc.md) 安装编译器和 SDK。配置业务工程时，设置环境变量 `TARSC_EXECUTABLE` 指向已验证的宿主机 tarsc，CMake 会使用它生成接口头文件。
+
 阅读本文之前, 请必须阅读[基础概念](../../base/tars-concept.md)
 
 C++的开发服务的管理方式有两种: Makefile 和 cmake 管理
@@ -25,7 +27,7 @@ TARS 框架也提供了脚本\(/usr/local/tars/cpp/script/cmake_tars_server.sh\)
 业务服务 CMakeLists.txt 示例如下:
 
 ```cmake
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.16)
 
 project(Demo-DemoServer)
 
@@ -57,7 +59,7 @@ add_subdirectory(src)
 源码在 src 目录下, 对应的 CMakeLists.txt 如下:
 
 ```
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.16)
 
 project(Test-HelloServer)
 
@@ -200,7 +202,6 @@ APP           := TestApp
 TARGET        := HelloServer
 CONFIG        := HelloServer.conf
 STRIP_FLAG    := N
-TARS2CPP_FLAG  :=
 
 INCLUDE       +=
 LIB           +=

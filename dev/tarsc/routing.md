@@ -59,7 +59,7 @@ grep -n 'TarsRouteKey' gen/java/store/LookupPrx.java
 grep -n 'notifyRouteKey' gen/kt/store/LookupServantDispatcher.kt
 ```
 
-先运行上一节生成 C++ 头文件。以下结果适用于 1.1.0-dev.2 和 v1.1.0 源码。
+先运行上一节生成 C++ 头文件。使用项目[锁定的 tarsc](versions.md) 核对以下结果。
 
 | 检查位置 | 可以看到什么 |
 | --- | --- |
@@ -67,7 +67,7 @@ grep -n 'notifyRouteKey' gen/kt/store/LookupServantDispatcher.kt
 | Java 代理接口 | 输入参数带 TarsRouteKey 注解，供运行时识别 |
 | Kotlin 服务分发器 | 解码方法参数后调用 notifyRouteKey |
 
-**版本边界**　1.0.0 可以解析本例，但 C++ 代理没有上述状态写入。已经依赖服务端染色的工程，需要确认实际使用的生成器产物，详见[锁文件](versions.md)。替换编译器后清理旧生成文件并重新编译客户端。
+修改路由参数后，重新生成头文件并重新编译客户端。
 
 在 C++ 中可以用请求中的这个值匹配服务端染色配置。单独声明 routekey 不保证同一个编号总被分配到同一台机器，也不自动启用染色。排查时先核对生成代码，再核对运行时配置。使用直连地址的[订单示例](orders.md)只演示方法调用，不依赖注册中心或分片策略。
 
@@ -79,7 +79,7 @@ grep -n 'notifyRouteKey' gen/kt/store/LookupServantDispatcher.kt
 | `key[Order, id, id];` | 警告 `duplicate field`，继续生成 | 去掉重复项。复合排序可以使用不同的字段 |
 | `int find(routekey long a, routekey long b);` | 警告 `multiple routekey`，继续生成 | 只标记一个参数。需要组合键时由调用方按统一规则构造一个字符串 |
 
-在 1.1.0-dev.2 中，最后一种写法会让 C++ 代理依次把 a 和 b 写到同一个 STATUS_GRID_KEY，最终留下 b。不要依赖覆盖顺序。团队构建可用下面的严格模式将这两种警告都当作失败。
+每次请求只有一个 `STATUS_GRID_KEY`，请为每个方法只声明一个路由键。团队构建可用下面的严格模式将这两种警告都当作失败。
 
 ```sh
 tarsc --fatal_warnings --cpp_out=gen/strict Lookup.tars

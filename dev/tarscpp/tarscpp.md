@@ -1,6 +1,6 @@
 # 目录
 
-文中的安装路径对应旧版 SDK。当前 CMake 构建可保留 tars2cpp 目标，先按[安装与校验](tarsc.md)准备编译器。只想跑通一个请求时，使用[本机客户端与服务端](../tarsc/cpp.md)，再接入框架工程。
+先按 [tarsc 构建指南](tarsc.md) 配置 PATH。独立运行示例见[本机客户端与服务端](../tarsc/cpp.md)。
 
 > - [创建服务](#chapter-1)
 > - [服务实现](#chapter-2)
@@ -58,7 +58,7 @@ interface Hello
 
 ```
 
-采用 tars2cpp 工具自动生成 c++文件：/usr/local/tars/cpp/tools/tars2cpp hello.tars 会生成 hello.h 文件，里面包含客户端和服务端的代码( 编译时会自动处理)。
+在 `Hello.tars` 所在目录执行 `tarsc --cpp_out=. Hello.tars`。客户端和服务端都包含生成的 `Hello.h`。
 
 ### HelloImp 是 Servant 的接口实现类
 
@@ -74,7 +74,7 @@ HelloImp.h
 #include "Hello.h"
 
 /**
- * HelloImp继承hello.h中定义的Hello对象
+ * HelloImp继承Hello.h中定义的Hello对象
  *
  */
 class HelloImp : public TestApp::Hello
@@ -252,7 +252,7 @@ interface Hello
 };
 ```
 
-使用/usr/local/tars/cpp/tools/tars2cpp hello.tars,重新生成 hello.h。
+修改接口后，执行 `tarsc --cpp_out=. Hello.tars` 重新生成 `Hello.h`，并重新编译客户端和服务端。
 
 修改 HelloImp.h/HelloImp.cpp，实现新的接口代码。
 
