@@ -36,6 +36,8 @@ tarsc --version
 
 ### 核对 ZIP
 
+包含 `tarsc.lock` 和 `scripts/install-tarsc.sh` 的项目优先使用随项目提供的安装脚本。新版脚本默认从 CNB Maven 下载并按锁文件校验 ZIP 和可执行文件。例如 [v1.1.0 的 Linux x86_64 包](https://maven.cnb.cool/tarsyun/tarsc/-/packages/tars/tarsc/1.1.0/tarsc-1.1.0-linux-amd64.zip) 在离线目录中应按锁文件命名为 `tarsc-v1.1.0-linux-amd64.zip`。
+
 在[发行页](https://github.com/TarsCloud/protoc/releases)下载宿主机对应的压缩包和校验清单。以 [v1.0.0](https://github.com/TarsCloud/protoc/releases/tag/v1.0.0) 为例，Linux x86_64 下载 linux-amd64，Apple Silicon 选择 darwin-arm64。在同一发布页取得 SHA256SUMS，对比文件名及完整的 64 位十六进制摘要。任选与系统匹配的一条命令。
 
 ```sh
