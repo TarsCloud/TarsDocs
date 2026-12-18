@@ -1,4 +1,6 @@
 # tars2php说明文档
+
+> 使用下文的锁定工具前，先按[版本选择](../../tarsc/versions.md)核对 SDK 或已安装包。只有包含 tarsc.lock 和配套安装脚本的版本才能执行 --resolve。旧版请沿用原构建入口，或单独生成后检查运行库兼容性。
     
 ## 简介 
 tars2php主要功能是通过tars协议文件，自动生成client端和server端php代码，方便大家使用。（server端主要为框架代码，实际业务逻辑需要自己补充实现）    
@@ -112,9 +114,13 @@ tars2php主要功能是通过tars协议文件，自动生成client端和server�
        }    
     ```
 
-## PHP 统一编译器预览
+## PHP 统一编译器
 
-先确认项目安装的 phptars/tars2php 包含 src/tarsc.php。以下为 tars-tcp-server 示例，从示例根目录执行，替换为校验过的 P5 宿主机程序绝对路径。也可在 scripts 目录继续运行 `bash tars2php.sh`。
+已有 Composer 项目保留 PHP 配置入口。当前 src/tarsc.php 调用包内脚本解析编译器，再传 --compat=tars2php 和 --composer。若 --resolve 失败，先进入 vendor/phptars/tars2php 执行 `sh scripts/install-tarsc.sh`，再回到原配置执行目录。
+
+独立验证可按 [PHP CLI 示例](../../tarsc/php.md)加载 phptars 并用 Go 对端检查请求与响应。CLI 验证不覆盖 Swoole 的进程管理、配置与部署。跨团队模型需要同步更新 tarsFiles 和引用目录，参见[多文件交付](../../tarsc/multi-file.md)。
+
+先确认项目安装的 phptars/tars2php 包含 src/tarsc.php。以下为 tars-tcp-server 示例，从示例根目录执行，替换为校验过的 宿主机程序绝对路径。也可在 scripts 目录继续运行 `bash tars2php.sh`。
 
 ```sh
 export TARSC_EXECUTABLE=/absolute/path/to/tarsc
@@ -124,4 +130,4 @@ php ../src/vendor/phptars/tars2php/src/tars2php.php ./tars.proto.php
 
 - 配置由 PHP 加载，只使用可信配置。相对路径按执行目录解析。tarsFiles 可列出多份 .tars，dstPath 下按 appName/serverName/objName 建目录，classes 存放结构体，tars 存放输入副本。namespacePrefix 只加到 PHP 命名空间。
 - withServant 为 true 时生成服务接口，保留协议注解与引用输出参数。为 false 时生成使用 Communicator 和 TUPAPIWrapper 的客户端。HTTP 示例使用 tarsclient.proto.php。两端请使用独立目标目录，同名 Servant.php 会被覆盖。新工具不会清空整个目录，删除或重命名 IDL 后需检查残留文件。
-- 也可单独设置 TARSC_BIN。取消两个变量后使用随包 SDK。生成时需要 PHP CLI，实际调用还需要 phptars 扩展和对应运行库。Linux arm64 若负数解码异常，请检查扩展的 char 符号位，本轮使用 `-fsigned-char`。配置文件名中的 proto 不代表 Protobuf，.proto 文件仍由 proto2php.php 处理。
+- 也可单独设置 TARSC_BIN。取消两个变量后由包内安装脚本在 PATH 或共享缓存查找与 tarsc.lock 匹配的程序。生成时需要 PHP CLI，实际调用还需要 phptars 扩展和对应运行库。Linux arm64 若负数解码异常，请检查扩展的 char 符号位，本轮使用 `-fsigned-char`。配置文件名中的 proto 不代表 Protobuf，.proto 文件仍由 proto2php.php 处理。

@@ -1,4 +1,7 @@
 # 目录
+
+更换生成器后，先更新项目内复制的构建脚本，再用新的 CMake 构建目录配置。检查实际执行的路径是否与[项目锁](tarsc.md)一致。仅更新全局命令不会替换已缓存的绝对路径。
+
 > * [介绍](#main-chapter-1)
 > * [cmake规范](#main-chapter-2)
 
@@ -136,4 +139,4 @@ cmake .. -DTARS_WEB_HOST=http://xxx.xxx.xxx.xxx:3000
 
 **注意, 你也可以并行用GoLand这类IDE工具来管理代码**
 
-参见 [Go 统一编译器预览指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。
+参见 [Go 统一编译器接入指南](tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。

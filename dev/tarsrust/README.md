@@ -1,7 +1,5 @@
 # TarsRust 开发指南
 
-> TarsRust 处于早期实验阶段，API 可能发生不兼容变更，请勿用于生产环境。
-
 [TarsRust](https://github.com/TarsCloud/TarsRust) 基于 Tokio 提供异步 RPC。先运行[本地 Hello World](../../hello-world/tarsrust.md)，再用[独立工程](tarsrust.md)修改业务逻辑。需要从自己的 IDL 生成接口时，参考 [Cargo 与 tarsc](tarsc.md)。
 
 ## 代码结构

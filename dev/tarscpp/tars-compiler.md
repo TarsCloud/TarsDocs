@@ -1,6 +1,8 @@
 # TarsCpp 编译
 
-> [TarsCpp 使用统一编译器（预览）](tarsc.md)
+修改 IDL 后若只重建了接口、没有更新依赖，请先核对 CMake 的生成目标、include 根目录和依赖清单。按[多文件工程](../tarsc/multi-file.md)确认所有上游头文件都已生成。
+
+> [TarsCpp 使用统一编译器](tarsc.md)
 
 
 ## 1. 概述

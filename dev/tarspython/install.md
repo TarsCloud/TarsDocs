@@ -1,5 +1,7 @@
 # 安装 TarsPython
 
+> 使用下文的锁定工具前，先按[版本选择](../tarsc/versions.md)核对 SDK 或已安装包。只有包含 tarsc.lock 和配套安装脚本的版本才能执行 --resolve。旧版请沿用原构建入口，或单独生成后检查运行库兼容性。
+
 ## 使用已有 wheel
 
 准备由 TarsPython 项目构建的 wheel。例如 `cp311` 对应 CPython 3.11，`manylinux2014_x86_64` 对应兼容该标签的 Linux x86_64 环境。在 TarsPython 根目录执行，替换文件路径。

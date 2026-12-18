@@ -36,7 +36,7 @@ tarsc --version
 
 ### 核对 ZIP
 
-包含 `tarsc.lock` 和 `scripts/install-tarsc.sh` 的项目优先使用随项目提供的安装脚本。新版脚本默认从 CNB Maven 下载并按锁文件校验 ZIP 和可执行文件。例如 [v1.1.0 的 Linux x86_64 包](https://maven.cnb.cool/tarsyun/tarsc/-/packages/tars/tarsc/1.1.0/tarsc-1.1.0-linux-amd64.zip) 在离线目录中应按锁文件命名为 `tarsc-v1.1.0-linux-amd64.zip`。
+包含 `tarsc.lock` 和 `scripts/install-tarsc.sh` 的项目优先使用随项目提供的安装脚本。新版脚本默认从 CNB Maven 下载并按锁文件校验 ZIP 和可执行文件。例如 [v1.1.1 的 Linux x86_64 包](https://maven.cnb.cool/tarsyun/tarsc/-/packages/tars/tarsc/1.1.1/tarsc-1.1.1-linux-amd64.zip) 在离线目录中应按锁文件命名为 `tarsc-v1.1.1-linux-amd64.zip`。
 
 在[发行页](https://github.com/TarsCloud/protoc/releases)下载宿主机对应的压缩包和校验清单。以 [v1.0.0](https://github.com/TarsCloud/protoc/releases/tag/v1.0.0) 为例，Linux x86_64 下载 linux-amd64，Apple Silicon 选择 darwin-arm64。在同一发布页取得 SHA256SUMS，对比文件名及完整的 64 位十六进制摘要。任选与系统匹配的一条命令。
 
@@ -55,7 +55,7 @@ Get-FileHash .\tarsc-v1.0.0-windows-amd64.zip -Algorithm SHA256
 
 使用 `case` 或 [C++ 路由状态写入](routing.md)前，先按[版本表](versions.md)确认支持。直接用 Go 构建时会采用源码默认版本字符串，项目锁还需核对摘要。
 
-需要 Go 1.21 或更高版本。在 Tars 总仓库进入 `protoc` 子目录，或单独检出 [编译器源码](https://github.com/TarsCloud/protoc) 中与项目匹配的版本。要复现本指南中的当前源码行为，可在新目录执行 `git clone https://github.com/TarsCloud/protoc.git && git -C protoc checkout --detach ef70e0959007e8a25d085f779890f00a8b4ceeba`，进入 protoc 后用 `git rev-parse --short HEAD` 确认提交前缀为 ef70e09。以下命令在含 `cmd/tarsc` 和 `go.mod` 的目录执行。
+需要 Go 1.21 或更高版本。在 Tars 总仓库进入 `protoc` 子目录，或单独检出 [编译器源码](https://github.com/TarsCloud/protoc) 中与项目匹配的版本。要复现本指南中的当前源码行为，可在新目录执行 `git clone https://github.com/TarsCloud/protoc.git && git -C protoc checkout --detach b17887df64cc099bf1d87799897a19c047545cf5`，进入 protoc 后用 `git rev-parse --short HEAD` 确认提交前缀为 b17887d。以下命令在含 `cmd/tarsc` 和 `go.mod` 的目录执行。
 
 Linux、macOS：
 
@@ -105,7 +105,7 @@ tarsc --list-langs
 
 在带有安装脚本的 SDK 根目录执行 `sh scripts/install-tarsc.sh`，Windows 执行 `.\scripts\install-tarsc.ps1`。离线安装分别追加 `--assets 目录` 或 `-Assets 目录`，目录内放同批次 ZIP。开发预览包可能只在内部镜像或本地提供。
 
-检查版本输出和语言列表。当前源码直接构建时显示 `2.0.0-dev`，SDK 锁定的程序显示 `1.1.0-dev.2`，两者均列出 14 种内置语言。若 SDK 报摘要不匹配，按[常见问题](faq.md)核对锁文件和可执行文件。
+检查版本输出和语言列表。当前源码直接构建时显示 `2.0.0-dev`，本手册配套 SDK 锁定的程序显示 `1.1.1`，两者均列出 14 种内置语言。若 SDK 报摘要不匹配，按[常见问题](faq.md)核对锁文件和可执行文件。
 
 ## 升级与卸载
 

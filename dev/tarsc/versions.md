@@ -18,6 +18,7 @@
 | d7a0f23 | 1.0.0 | 2.0.0 | Gradle 与独立 Maven 编译 |
 | 4bc5b09 | 1.1.0-dev | 2.0.0 | Gradle、摘要校验与独立 Maven 编译 |
 | 947bfac | 1.1.0-dev.2 | 2.0.0 | Gradle、摘要校验、独立 Maven 编译和订单 RPC |
+| fd90621 | 1.1.0 | 2.0.0 | Android 离线包、Maven Local 与客户端测试 |
 
 开发版 ZIP 可能只在团队内部提供。若默认下载渠道没有该版本，请向维护者取得与锁文件同批的 ZIP，按下节离线安装。源码直接 go build 显示的 2.0.0-dev 不能替代这些锁定程序。
 
@@ -25,13 +26,13 @@
 
 ## 手册使用的版本
 
-基础 Hello 可以使用 `1.0.0`。SDK 示例以 `1.1.0-dev.2`（f289ab1）为基准。源码版增加了字段编号、RPC 参数上限和 JVM 参数槽位检查，旧版可能在目标语言编译时才报告错误。
+基础 Hello 可以使用 `1.0.0`。SDK 示例以 `1.1.1`（b17887d）为基准。相比 dev.2，正式版增加了字段编号、RPC 参数上限和 JVM 参数槽位检查，旧版可能在目标语言编译时才报告错误。
 
 **先判断手里的工程属于哪一种。** 普通 SDK 发布包或公开分支可能仍带旧生成器。先在下表对应目录检查 tarsc.lock 和 scripts/install-tarsc.sh，两者齐全才执行锁定流程。两者都没有时保留该 SDK 自带的构建任务，新 IDL 可用[独立 CLI](getting-started.md)在空目录生成并对照运行库编译。只有一个时先恢复同一提交的完整文件。独立安装编译器不会补齐 SDK 的构建插件或运行库。
 
 较早的构建可能缺少以下两处修复。005a573 起 Windows 输入和输出可跨盘，ef70e09 起 C++ 内置协议复用旧头保护宏。需要这些行为时从包含相应提交的源码构建，不能只看 --version。
 
-**先区分源码标签、发布包和项目锁。** 本手册的当前源码基线为 [v1.1.0](https://github.com/TarsCloud/protoc/tree/ef70e0959007e8a25d085f779890f00a8b4ceeba)（ef70e09）。下载二进制前到[发行页](https://github.com/TarsCloud/protoc/releases)确认宿主机 ZIP 与摘要均已提供。已锁定的项目只接受匹配的构建，同名版本或相同的语言列表都不能替代摘要校验。
+**先区分源码标签、发布包和项目锁。** 本手册的当前源码基线为 [v1.1.1](https://github.com/TarsCloud/protoc/tree/b17887df64cc099bf1d87799897a19c047545cf5)（b17887d）。下载二进制前到[发行页](https://github.com/TarsCloud/protoc/releases)确认宿主机 ZIP 与摘要均已提供。已锁定的项目只接受匹配的构建，同名版本或相同的语言列表都不能替代摘要校验。
 
 ## 换版本前要重新验证什么
 
@@ -46,7 +47,7 @@
 
 ## 在哪里查 SDK 的锁
 
-下表以 Tars 总仓库根目录为起点。本次检出的七处 SDK 工具链均锁定 `1.1.0-dev.2`，其编译器提交为 `f289ab1`。其他检出请打开对应锁文件确认。SDK 安装脚本会下载或复用匹配的缓存，附加 `--resolve` 只打印本地匹配程序的路径。
+下表以 Tars 总仓库根目录为起点。本次检出的七处 SDK 工具链均锁定 `1.1.1`，其编译器提交为 `b17887d`。其他检出请打开对应锁文件确认。SDK 安装脚本会下载或复用匹配的缓存，附加 `--resolve` 只打印本地匹配程序的路径。
 
 | SDK | 锁文件 | 本地检查 |
 | --- | --- | --- |
@@ -64,7 +65,7 @@
 
 ## 选择版本前先看这几个差异
 
-| 功能 | 1.0.0 | 1.1.0-dev.2 | v1.1.0 源码（ef70e09） |
+| 功能 | 1.0.0 | 1.1.1-dev.2 | v1.1.1 源码（b17887d） |
 | --- | --- | --- | --- |
 | Hello 生成 | 支持 | 支持 | 支持 |
 | case 与 tars2case | 不支持 | 支持 | 支持 |
@@ -180,7 +181,7 @@ share 需要当前程序与锁匹配，或缓存中已有匹配程序。它打�
 
 | 用途 | 已核对的公开源码 | 本手册工程用到的运行库 |
 | --- | --- | --- |
-| Android TCP 客户端 | [TarsJava 6792788](https://github.com/TarsCloud/TarsJava/tree/6792788f1b955aa57d2ca4ab3452988fd89e5d00) 缺少 tars-android、tars-codec | TarsJava 947bfac 的两个 2.0.0 JAR，可由[离线 ZIP 或 Maven Local](../tarsandroid/install.md)取得 |
+| Android TCP 客户端 | [TarsJava 6792788](https://github.com/TarsCloud/TarsJava/tree/6792788f1b955aa57d2ca4ab3452988fd89e5d00) 缺少 tars-android、tars-codec | TarsJava fd90621 的两个 2.0.0 JAR，可由[离线 ZIP 或 Maven Local](../tarsandroid/install.md)取得 |
 | Swift | [TarsTup 0ee48ea](https://github.com/TarsCloud/TarsTup/tree/0ee48eae9ca7321e81991a8222e57d6e7c07906d) 缺少 tup-swift | [Codable](others.md) 仅需 Foundation。二进制需要 TarsTup 29c605b 的 tup-swift |
 | C、Objective-C | 同一公开 TarsTup 提供 tup-c 和 JceObjectV2.h | C 旧版需[显式设置 char 符号](../tarsc-runtime/c.md)。[Objective-C](../tarsios/migration.md) 的 TarsObjectV2.h 来自 29c605b |
 
@@ -191,12 +192,12 @@ git clone https://github.com/TarsCloud/TarsTup.git tup
 git -C tup checkout --detach 0ee48eae9ca7321e81991a8222e57d6e7c07906d
 ```
 
-**有配套源码时**，从 SDK 提供方取得包含以下提交的 Git 仓库或导出的源码包。这里的两个开发提交尚未在上述公开分支提供，不能直接对公开检出执行 checkout。将 JAVA_SOURCE 和 TUP_SOURCE 设为有这些提交的本地仓库绝对路径。在另一个空目录执行以下命令，可避免带入已有构建产物。已拿到带目录前缀的配套源码包时，可在空目录依次执行 `tar -xzf TarsJava-947bfac.tar.gz` 和 `tar -xzf TarsTup-29c605b.tar.gz`，设置 TARS_ROOT 为该目录，跳过以下导出命令。只需要一种 SDK 时只准备对应目录。
+**有配套源码时**，从 SDK 提供方取得包含以下提交的 Git 仓库或导出的源码包。这里的两个开发提交尚未在上述公开分支提供，不能直接对公开检出执行 checkout。将 JAVA_SOURCE 和 TUP_SOURCE 设为有这些提交的本地仓库绝对路径。在另一个空目录执行以下命令，可避免带入已有构建产物。已拿到带目录前缀的配套源码包时，可在空目录依次执行 `tar -xzf TarsJava-fd90621.tar.gz` 和 `tar -xzf TarsTup-29c605b.tar.gz`，设置 TARS_ROOT 为该目录，跳过以下导出命令。只需要一种 SDK 时只准备对应目录。
 
 ```sh
 export TARS_ROOT="$PWD"
 mkdir java tup
-git -C "$JAVA_SOURCE" archive 947bfac60af8901fa7bde7bf1c5a411cae7dff97 | tar -xf - -C java
+git -C "$JAVA_SOURCE" archive fd90621fcb0191913b26a4f251701c676a115bb9 | tar -xf - -C java
 git -C "$TUP_SOURCE" archive 29c605b36229c91c90cbd3cd6f1a6fb13799a55b | tar -xf - -C tup
 test -f java/tars-android/build.gradle.kts
 test -f tup/tup-swift/Package.swift

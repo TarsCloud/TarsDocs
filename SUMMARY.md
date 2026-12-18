@@ -128,7 +128,7 @@
 
 - [编译](dev/tarscpp/tars-compiler.md)
 - [快速开发入门](dev/tarscpp/tarscpp.md)
-- [TarsCpp 使用统一编译器（预览）](dev/tarscpp/tarsc.md)
+- [TarsCpp 使用统一编译器](dev/tarscpp/tarsc.md)
 - [使用指南](dev/tarscpp/tars-guide.md)
 - [开发规范](dev/tarscpp/tars-spec.md)
 - [服务线程说明文档](dev/tarscpp/tars-server-thread.md)
@@ -164,7 +164,7 @@
 
 ## TarsGo <span id="TarsGo"></span>
 
-- [Go 统一编译器（预览）](dev/tarsgo/tarsc.md)
+- [Go 统一编译器](dev/tarsgo/tarsc.md)
 
 - [基本介绍](dev/tarsgo/README.md)
 - [快速开始](dev/tarsgo/tarsgo.md)
@@ -233,7 +233,7 @@
 - [环境搭建与安装](dev/tarspython/install.md)
 - [Hello World](hello-world/tarspython.md)
 - [快速开发入门](dev/tarspython/tarspython.md)
-- [IDL 与代码生成（预览）](dev/tarspython/tarsc.md)
+- [IDL 与代码生成](dev/tarspython/tarsc.md)
 - [服务端开发](dev/tarspython/server.md)
 - [客户端开发](dev/tarspython/client.md)
 - [配置与服务治理](dev/tarspython/config.md)
@@ -241,13 +241,13 @@
 - [使用示例](demo/tarspython/README.md)
 - [常见问题](dev/tarspython/faq.md)
 
-## TarsRust（实验性） <span id="TarsRust"></span>
+## TarsRust <span id="TarsRust"></span>
 
 - [基本介绍](dev/tarsrust/README.md)
 - [环境搭建与安装](dev/tarsrust/install.md)
 - [Hello World](hello-world/tarsrust.md)
 - [快速开发入门](dev/tarsrust/tarsrust.md)
-- [IDL 与代码生成（预览）](dev/tarsrust/tarsc.md)
+- [Cargo 与 IDL 代码生成](dev/tarsrust/tarsc.md)
 - [服务端开发](dev/tarsrust/server.md)
 - [客户端开发](dev/tarsrust/client.md)
 - [配置与服务治理](dev/tarsrust/config.md)

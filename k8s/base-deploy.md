@@ -24,7 +24,7 @@ docker push tarscloud/base-deploy
 - 内置了exec-deploy.sh脚本, 一般是CICD流程中, 使用exec-deploy.sh来发布exec-build.sh生成的helm包.
 - 注意编译镜像中, 调用exec-build.sh已经生成并tars服务的镜像到仓库, 并生成helm包, 发布镜像只需要调用exec-deploy.sh来发布即可!
 
-[exec-deploy.sh的说明请参考](./exec-deploy.sh)
+[exec-deploy.sh的说明请参考](./exec-deploy.md)
 
 ## 发布镜像的使用
 

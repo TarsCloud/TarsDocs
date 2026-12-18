@@ -10,7 +10,7 @@ tars-server必须和swoole绑定。但是如果仅使用tars-client，就不需�
 可以的。只有tars-server是必需swoole的，tars-client没有限制。
 
 ## 主调上报一定要存储swoole_table吗
-用户可以自己实现`Tars\monitor\contract\StoreCacheInterface`接口实现其他的存储方式,可以参考[示例代码](!https://github.com/TarsPHP/TarsPHP/tree/master/examples/tars-http-server)。
+用户可以自己实现`Tars\monitor\contract\StoreCacheInterface`接口实现其他的存储方式,可以参考[示例代码](https://github.com/TarsPHP/TarsPHP/tree/master/examples/tars-http-server)。
 
 ## 自动生成代码时报错
 有用户在执行`php ../src/vendor/phptars/tars2php/src/rc/tars2php.php ./t ./ ./tars.proto.php` 时报错：
@@ -48,7 +48,7 @@ tarslog组件可以通过增加ElasticSearchHandler来实现到elk的日志输�
 `ps -eopid,cmd | grep "$bin"| grep "tarsnode" |  grep -v "grep"|grep -v "sh" |awk '{print $1}'`
 
 ## 配置文件中的dispatch_mode一定要选2吗
-2表示一个链接发来的数据只会被一个worker处理。这个配置可以按需调整，具体参考[swoole文档](!https://wiki.swoole.com/wiki/page/277.html)
+2表示一个链接发来的数据只会被一个worker处理。这个配置可以按需调整，具体参考[swoole文档](https://wiki.swoole.com/wiki/page/277.html)
 
 ## 缺少tars扩展
 类似下面这种问题，是由于没有安装tars扩展导致的。安装请参考php环境搭建

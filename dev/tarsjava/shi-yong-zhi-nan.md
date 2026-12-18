@@ -604,7 +604,7 @@ Logback 日志系统由三部分组成，分别是 Logger, Appender, Layout：
 
 Logback 会首先会在类路径下寻找*logback-test.xml*和*logback.xml*配置文件，若没有找到，则会使用默认的*BasicConfigurator*。配置文件的基本结构为\<configuration\>元素中包含多个\<appender\>和\<logger\>元素和最多一个\<root\>元素，官方文档中给出了配置文件的结构图如下：
 
-![Logback-config](images/Logback-config.png)
+![Logback-config](../../assets/Logback-config.png)
 
 一个典型的 logback.xml 配置文件格式如下：
 

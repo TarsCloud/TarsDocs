@@ -1,5 +1,7 @@
 # pb2tarsgo
 
+本页适用于 .proto 和 Google protoc 的插件链。项目输入为 .tars 时，使用 [tars2go 或 tarsc](tarsc.md)。两种协议共存时分开维护输入清单、生成目录和 Go 导入路径。
+
 ## 用法
 
 * install protoc [https://github.com/protocolbuffers/protobuf/releases](https://github.com/protocolbuffers/protobuf/releases)

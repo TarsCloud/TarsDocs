@@ -1,6 +1,6 @@
 # Tars接口文件
 
-> 使用 TarsJava 2.0 Gradle 构建时，请参阅 [Java、Kotlin 和 Rust 共用 tarsc（预览）](../tarsc-jvm-rust.md)。
+> 使用 TarsJava 2.0 Gradle 构建时，请参阅 [Java、Kotlin 和 Rust 共用 tarsc](../tarsc-jvm-rust.md)。
 
 用 `.tars` 文件定义数据结构和服务接口，语法见[编写 IDL](../tarsc/idl.md)。生成的 Java 服务端接口通常以 `Servant` 结尾，客户端代理接口以 `Prx` 结尾。字段编码和 RPC 报文布局见 [Tars 二进制协议](../../base/tars-protocol.md)。
 

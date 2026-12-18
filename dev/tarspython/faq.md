@@ -1,5 +1,7 @@
 # TarsPython 常见问题
 
+能生成文件但导入失败时，先核对[包布局和模块名](tarsc.md)。只复制一个入口会漏掉上游包，按[模型独立交付](../tarsc/multi-team.md)在空目录重新加载。若生成前报摘要不匹配，检查 wheel 的锁文件和 TARSC_EXECUTABLE。
+
 ## pip 提示 wheel 与平台不匹配
 
 执行 `python -m pip debug --verbose`，在兼容标签中核对 CPython 版本、操作系统和架构。不要靠改文件名绕过检查。没有匹配版本时按[源码构建步骤](install.md)重新构建。

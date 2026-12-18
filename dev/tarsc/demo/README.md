@@ -110,7 +110,7 @@ Python 应正常退出，PHP 应显示 8 和两个 true。非默认解释器通�
 
 | 命令 | 环境和验证内容 |
 | --- | --- |
-| `bash demo/run.sh c` | [C99 与 tup-c](check.c)，将 1 编码再读回。旧版 TUP C 请看[负数兼容](../../tarsc-runtime/c.md) |
+| `bash demo/run.sh c` | [C99 与 tup-c](check.c)，对 -1 和 1 分别编码再读回。旧版 TUP C 请看[负数兼容](../../tarsc-runtime/c.md) |
 | `bash demo/run.sh csharp` | [Mono 和 Roslyn](Check.cs)，二进制往返及进程内代理分发。可用 CSC_EXE 指定 csc.exe |
 | `bash demo/run.sh swift` | [Swift 和 Foundation](main.swift)，Codable JSON 往返 |
 | `bash demo/run.sh objc` | [macOS Clang、Foundation 和 ARC](main.m)，创建对象并检查属性 |

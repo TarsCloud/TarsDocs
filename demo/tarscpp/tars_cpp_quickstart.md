@@ -1,6 +1,6 @@
 # 目录
 
-> [TarsCpp 使用统一编译器（预览）](../../dev/tarscpp/tarsc.md)
+> [TarsCpp 使用统一编译器](../../dev/tarscpp/tarsc.md)
 
 > * [1.环境搭建](#main-chapter-1)
 > * [2.服务命名](#main-chapter-2)

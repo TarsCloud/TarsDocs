@@ -1,6 +1,6 @@
 # Rust Hello World
 
-> TarsRust 目前为实验版本。此示例使用本机直连，无需注册中心。
+此示例使用本机直连，无需注册中心。
 
 完成[环境准备](../dev/tarsrust/install.md)后，在两个终端进入同一 TarsRust 根目录。确认本机 10987 端口空闲。
 

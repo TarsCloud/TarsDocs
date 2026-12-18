@@ -124,7 +124,7 @@ Tars 团队已经制作了一个[一键部署 k8s 的方案](k8s-docker-1.md)
 
 https://github.com/TarsCloud/K8SFramework 提供了一种 Tars 和 K8S 深度融合的方案, 使用 k8s 部署的情况强烈推荐这种模式!
 
-[具体请参看](../k8s/README.md)
+[具体请参看](../k8s/tarsk8s.md)
 
 # 6 <span id="chapter-6"></span>推荐部署方案
 

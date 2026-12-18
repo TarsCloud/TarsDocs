@@ -21,7 +21,7 @@
 
 当你想调用Tars服务端时, 客户端开发模式如下:
 - 获取到Tars服务器端的tars协议文件
-- 使用对应语言的工具(tars2xxx)将tars协议文件生成对应的客户端代码
+- 用[统一编译器 tarsc](../dev/tarsc.md)从 .tars 生成代码。先确认[目标语言的 RPC 能力](../dev/tarsc/capabilities.md)，再按[本机示例](../dev/tarsc/demo/README.md)启动服务和客户端。已有 tars2xxx 工程可按[兼容方式](../dev/tarsc/migration.md)接入
 - 结合Tars提供的各语言的库 以及 生成代码, 即可完成服务端的请求和响应
 
 # 3 <span id="chapter-3"></span>管理系统

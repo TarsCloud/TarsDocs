@@ -18,7 +18,7 @@ exec-build.sh BaseImage SERVERTYPE(cpp/nodejs/java-war/java-jar/go/php) Files Ya
 - YamlFile: yaml 文件描述服务用, 可以参考[helm 包](./helm.md)
 - Tag: docker 版本号, 例如 v1.0.2
 - Push: 制作好的 docker 是否 push 到仓库中($Registry/$APP/$SERVER:$TAG)
-- Dockerfile: 制作镜像的 dockerfile 路径, 正常情况不需要提供, 你如果希望自己改写 Dockerfile, 则需要提供, 请参考[Dockerfile](../Dockerfile.md)
+- Dockerfile: 制作镜像的 dockerfile 路径, 正常情况不需要提供, 你如果希望自己改写 Dockerfile, 则需要提供, 请参考[Dockerfile](./dockerfile.md)
   例如:
 
 ```

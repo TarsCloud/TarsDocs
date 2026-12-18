@@ -16,7 +16,7 @@ pwd
 
 ### 可选：重新生成接口
 
-在上面的目录中使用 wheel 附带的生成器。若要试用外部统一编译器（预览），先执行 `export TARSC_EXECUTABLE=/absolute/path/to/tarsc`，将路径换为已校验的宿主机程序。
+在上面的目录中使用 wheel 附带的启动器。先按[Python 代码生成](../dev/tarspython/tarsc.md)准备与 wheel 锁一致的编译器。若要指定外部统一编译器，先执行 `export TARSC_EXECUTABLE=/absolute/path/to/tarsc`，将路径换为已校验的宿主机程序。
 
 ```sh
 tars2py --dir=Test Hello.tars

@@ -7,7 +7,7 @@
 - Future/Promise 方法；
 - 协程 coco 方法；
 
-sync/async 方法在文档里都有[使用的样例](../../rumen/hello-world-1/tarscpp-kuai-su-ru-men.md)，对于不满足 sync/async，然后想在 Tars 下使用 Future/Promise 的同学看看此文或许会有帮助。
+sync/async 方法在文档里都有[使用的样例](../../hello-world/tarscpp.md)，对于不满足 sync/async，然后想在 Tars 下使用 Future/Promise 的同学看看此文或许会有帮助。
 
 文章内容、样例都是基于 Tars 框架下提供的 Future/Promise 进行分析，与 boost、C++11、以及其他语言提供的 Future/Promise 不完全相同。
 

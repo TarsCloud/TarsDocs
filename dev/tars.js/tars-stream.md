@@ -1,5 +1,7 @@
 # @tars/stream
 
+只需模型时可在 Protocol.tars 所在目录执行 `tarsc --compat=tars2node Protocol.tars`，导入 ProtocolTars.js。若结构体里有超出 JavaScript 安全整数范围的 long，请核对[十进制字符串模式](../tarsc/nodejs.md)。需要生成客户端或服务端时参见[命令对照](tars2node.md)。
+
 ## 00 - 安装
 
 > $ npm install @tars/stream

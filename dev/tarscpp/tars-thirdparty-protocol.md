@@ -15,7 +15,7 @@ TarsCpp2.0 对于协议解析做了比较大的变动, 主要的目的是减小�
 
 ## 3 服务器端的协议解析
 
-我们知道可以通过 TarsCpp 快速实现一个 HTTP 服务, 参见[http server](../../an-li/tarscpp/tars_cpp_http_demo.md), 其中最核心的是:
+我们知道可以通过 TarsCpp 快速实现一个 HTTP 服务, 参见[http server](../../demo/tarscpp/tars_cpp_http_demo.md), 其中最核心的是:
 
 ```cpp
 void HttpServer::initialize()

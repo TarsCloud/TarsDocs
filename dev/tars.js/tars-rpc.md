@@ -33,7 +33,7 @@ TARS 编码协议的编解码规则以及 Tars 文件的编写方法，请参考
 
 **由 Tars 文件生成客户端或者服务端的代码的方法：**
 
-首先需要编译得到 tars2node 工具，工具代码地址: [https://github.com/Tencent/Tars/tree/master/cpp/tools/tars2node](https://github.com/tars-node/rpc/blob/e1ea70acc87d6b93238675476141b7580fc66078)
+按[脚手架或独立命令](tars2node.md)准备生成器。下文示例使用 tars2node，只有统一编译器时可将命令名替换为 `tarsc --compat=tars2node`。新项目直接生成 RPC 代码请选 [runtime=tars](../tarsc/nodejs.md)。
 
 **tars2node 工具简介：**
 

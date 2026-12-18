@@ -33,4 +33,4 @@ tarsc -o go:gen/go -o java:gen/java Hello.tars
 
 [C++](tarsc/cpp.md) · [Go](tarsc/go.md) · [Java](tarsc/java.md) · [Kotlin](tarsc/kotlin.md) · [Node.js](tarsc/nodejs.md) · [TypeScript](tarsc/typescript.md) · [Python](tarsc/python.md) · [PHP](tarsc/php.md) · [Rust](tarsc/rust.md) · [Android](tarsc/android.md) · [C](tarsc/c.md) · [C#](tarsc/csharp.md) · [Swift](tarsc/swift.md) · [Objective-C](tarsc/objc.md)
 
-各语言的编解码、客户端与服务端支持程度不同，接入前请查[能力对照表](tarsc/capabilities.md)。本手册的[编译器源码](https://github.com/TarsCloud/protoc/tree/ef70e0959007e8a25d085f779890f00a8b4ceeba)与 [SDK 版本说明](tarsc/versions.md)可用于复现实例。已有 `.proto` 文件请使用 Protobuf 工具链。
+各语言的编解码、客户端与服务端支持程度不同，接入前请查[能力对照表](tarsc/capabilities.md)。本手册的[编译器源码](https://github.com/TarsCloud/protoc/tree/b17887df64cc099bf1d87799897a19c047545cf5)与 [SDK 版本说明](tarsc/versions.md)可用于复现实例。已有 `.proto` 文件请使用 Protobuf 工具链。

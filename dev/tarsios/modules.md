@@ -1,6 +1,6 @@
 # Swift 二进制模型按 Target 隔离
 
-两个团队各自定义 User 时，IDL 模块和生成目录不会自动变成 Swift 命名空间。在同一 Target 编译两个 User 会出现 invalid redeclaration。JSON 工程可用 [models_only,namespaced](../tarsc/multi-file.md)。该选项不能配合 codec_only，后者需要将同名类型放在不同 Swift 模块。
+两个团队各自定义 User 时，IDL 模块和生成目录不会自动变成 Swift 命名空间。在同一 Target 编译两个 User 会出现 invalid redeclaration。JSON 工程可用 [models_only,namespaced](../tarsc/multi-file.md)。1.1.0 会拒绝 codec_only,namespaced。1.1.0-dev.2 会忽略这里的 namespaced，仍生成 User。两者都需要将二进制同名类型放在不同 Swift 模块。
 
 ## 准备两个输入
 

@@ -1,5 +1,7 @@
 # TarsGo 快速入门
 
+下文保留已发布版本和历史 Go 工具链的安装方式。从 TarsGo 源码构建时优先按[项目锁安装 tars2go](../dev/tarsgo/tarsc.md)。当前启动器可运行 `tars2go --install-tarsc` 准备编译器。已有锁的项目不要用 @latest 覆盖团队固定版本。
+
 ## 前置条件
 
 - [安装Tars框架](../installation/README.md)
@@ -222,4 +224,4 @@ func main() {
 
 另外还可以直接调用其他 tars 服务，调用方式和“客户端开发”提到一样。
 
-参见 [Go 统一编译器预览指南](../dev/tarsgo/tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。
+参见 [Go 统一编译器接入指南](../dev/tarsgo/tarsc.md)，了解 tars2go 参数、模块路径、Make 和 CMake 配置。

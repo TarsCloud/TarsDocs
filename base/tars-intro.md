@@ -143,11 +143,11 @@ Callback： 具体业务Callback的处理基类对象。
 
 tars协议采用接口描述语言（Interface description language，缩写IDL）来实现，它是一种二进制、可扩展、代码自动生成、支持多平台的协议，使得在不同平台上运行的对象和用不同语言编写的程序可以用RPC远程调用的方式相互通信交流， 主要应用在后台服务之间的网络传输协议，以及对象的序列化和反序列化等方面。
 
-协议支持的类型分两种，基本类型和复杂类型。
+接口文件使用 .tars 扩展名。按[IDL 示例](../dev/tarsc/idl.md)定义模块、类型和方法，再用[统一编译器](../dev/tarsc.md)生成所需的模型与调用代码。对外接口先检查[各语言类型映射](../dev/tarsc/types.md)。
 
-基本类型包括：void、bool、byte、short、int、long、float、double、string、unsigned byte、unsigned short、unsigned int；
+结构体中的基本类型包括 bool、byte、short、int、long、float、double、string、unsigned byte、unsigned short 和 unsigned int。void 只用于没有返回值的方法。
 
-复杂类型包括：enum、const、struct、vector、map，以及struct、vector、map的嵌套。
+可以声明枚举 enum、结构体 struct 和常量 const。vector、map 可以嵌套。
 
 例如:
 
