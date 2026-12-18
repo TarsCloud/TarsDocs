@@ -11,7 +11,7 @@
 
 # 1. 环境搭建  <span id="main-chapter-1"></span>
 
-Tars C++环境搭建参考tars_install.md
+按 [tarsc 构建指南](../../dev/tarscpp/tarsc.md) 安装 SDK 并配置 PATH。
 
 请务必先阅读 [concept](../../base/tars-concept.md) and [spec](../../dev/tarscpp/tars-spec.md)
 
@@ -113,7 +113,7 @@ interface Hello
 
 
 ```
-采用tars2cpp工具自动生成c++文件：/usr/local/tars/cpp/tools/tars2cpp hello.tars会生成hello.h文件，里面包含客户端和服务端的代码。
+在 `Hello.tars` 所在目录执行 `tarsc --cpp_out=. Hello.tars`。客户端和服务端都包含生成的 `Hello.h`。
 
 ### 5.1.3. HelloImp是Servant的接口实现类
 
@@ -130,7 +130,7 @@ HelloImp.h
 #include "Hello.h"
 
 /**
- * HelloImp继承hello.h中定义的Hello对象
+ * HelloImp继承Hello.h中定义的Hello对象
  *
  */
 class HelloImp : public TestApp::Hello
@@ -304,7 +304,7 @@ interface Hello
 
 ```
 
-使用/usr/local/tars/cpp/tools/tars2cpp hello.tars,重新生成hello.h。 
+修改接口后，执行 `tarsc --cpp_out=. Hello.tars` 重新生成 `Hello.h`，并重新编译客户端和服务端。
 
 修改HelloImp.h/HelloImp.cpp，实现新的接口代码。 
 

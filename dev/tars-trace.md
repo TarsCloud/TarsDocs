@@ -111,7 +111,8 @@ TarsFramework: v3.0.1
 TarsCpp: v3.0.1
 TarsGo: v1.2.0
 TarsGateway: v1.1.0
-采用以上版本后，系统默认支持了调用链追踪能力，业务服务如果不想要追踪信息，可以再tars2cpp 的选项加上--without-trace. 
+
+TarsCpp 项目按 [tarsc 构建指南](tarscpp/tarsc.md) 生成接口头文件。部署后，按下文检查框架的调用链配置，并通过实际请求确认追踪数据是否上报。
 
 ### 4.2 框架升级部署
 TarsFramework可以整体升级到v3.0.1，也可以手动升级tarslog服务。

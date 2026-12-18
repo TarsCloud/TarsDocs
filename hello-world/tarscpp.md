@@ -59,7 +59,7 @@ interface Hello
 
 ```
 
-采用 tars2cpp 工具自动生成 c++文件：/usr/local/tars/cpp/tools/tars2cpp hello.tars 会生成 hello.h 文件，里面包含客户端和服务端的代码( 编译时会自动处理)。
+在 `Hello.tars` 所在目录执行 `tarsc --cpp_out=. Hello.tars`。客户端和服务端都包含生成的 `Hello.h`。
 
 ### HelloImp 是 Servant 的接口实现类
 
@@ -75,7 +75,7 @@ HelloImp.h
 #include "Hello.h"
 
 /**
- * HelloImp继承hello.h中定义的Hello对象
+ * HelloImp继承Hello.h中定义的Hello对象
  *
  */
 class HelloImp : public TestApp::Hello
@@ -253,7 +253,7 @@ interface Hello
 };
 ```
 
-使用/usr/local/tars/cpp/tools/tars2cpp hello.tars,重新生成 hello.h。
+修改接口后，执行 `tarsc --cpp_out=. Hello.tars` 重新生成 `Hello.h`，并重新编译客户端和服务端。
 
 修改 HelloImp.h/HelloImp.cpp，实现新的接口代码。
 

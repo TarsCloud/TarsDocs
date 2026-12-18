@@ -1,13 +1,13 @@
 # Future/Promise 使用
 
-在采用 tars2cpp 工具自动生成 c++文件时，相应的 file.tars 会自动生成 file.h 文件。在.h 文件里会生成你自定义接口的 RPC 方法，一共有四种：
+运行 `tarsc --cpp_out=. File.tars` 生成 `File.h`。对于 IDL 中定义的接口，代理提供四种 RPC 调用方式。
 
 - 同步 sync 方法；
 - 异步 async 方法；
 - Future/Promise 方法；
-- 协程 coco 方法；
+- 协程 coro 方法；
 
-sync/async 方法在文档里都有[使用的样例](../../hello-world/tarscpp.md)，对于不满足 sync/async，然后想在 Tars 下使用 Future/Promise 的同学看看此文或许会有帮助。
+同步和异步调用示例见 [Hello World](../../hello-world/tarscpp.md)。
 
 文章内容、样例都是基于 Tars 框架下提供的 Future/Promise 进行分析，与 boost、C++11、以及其他语言提供的 Future/Promise 不完全相同。
 

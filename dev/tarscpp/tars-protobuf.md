@@ -1,18 +1,20 @@
-# protobuf 协议支持文档
+# 在 TarsCpp 中使用 Protobuf
 
-已有 .proto 文件时继续使用 Google protoc 和 pb2tarscpp。v1.1.0 的插件通过 Protobuf 的生成上下文写入文件，构建时核对插件的输出目录、.tars.h 和 Protobuf 生成的 .pb.h，确保编译器能从 include 路径找到两者。使用 .tars 的项目请按 [C++ 生成指南](tarsc.md)构建。
+处理 `.tars` 文件时使用 [tarsc](tarsc.md)。本页介绍如何用 Google `protoc` 和 TarsCpp 插件 `pb2tarscpp` 从 `.proto` 生成消息和 RPC 接口。
 
-## tars 支持 protobuf service 描述文件
+## 构建插件
 
-如果当你了解到 tars 的时候，你已经有不少已有业务采用了 protobuf 协议；如果想要把这些业务迁移到 tars，你还需要手动把 proto 文件翻译成 tars 文件,非常麻烦而且容易出错。 现在 tars 使用 protoc 的插件机制，提供了对 proto 文件的直接支持，能够生成 tars rpc 相关代码，使得迁移平滑省心。
+先按 [SDK 构建指南](tars-compiler.md) 安装宿主机 tarsc。插件默认关闭，在 TarsCpp 源码根目录执行以下命令。
 
-### 使用方法
-
-#### 1. 准备 proto 文件
-
-proto 文件的语法是不限制的，你可以使用 proto2 或 proto3； 但注意，一定加上**option cc_generic_services=false;** 因为我们的目标就是不使用 protoc 生成的 pb rpc 接口，而是要用 tars 插件接管，生成符合 tars 框架的 rpc 接口. 一个 proto 文件的示例如下:
-
+```bash
+cmake -S . -B build-pb -DTARS_PROTOBUF=ON -DTARS_MYSQL=OFF
+cmake --build build-pb --config Release --parallel 4
+cmake --install build-pb --config Release
 ```
+
+## Hello.proto
+
+```protobuf
 syntax = "proto2";
 
 option cc_generic_services=false;
@@ -34,6 +36,11 @@ service Hello {
 }
 ```
 
-#### 2. 直接执行 make 即可
+将上述内容保存为 `Hello.proto`。`cc_generic_services=false` 让插件负责生成服务接口。确保 PATH 中的 `protoc` 与 Protobuf 库匹配，按实际 SDK 安装路径修改插件位置。
 
-因为调用 tars pb 插件的语句，已经内置在框架 makefile.tars 文件中。 由于 protoc 默认生成的文件名带有.pb.h 后缀,tars 插件也遵循这个命名规则，生成的文件后缀是.tars.h
+```bash
+mkdir -p gen
+protoc -I . --plugin=protoc-gen-custom=/usr/local/tars/cpp/tools/pb2tarscpp --custom_out=gen --cpp_out=gen Hello.proto
+```
+
+将 `gen` 加入头文件搜索路径，编译 `Hello.pb.cc` 并链接 Protobuf 和 TarsCpp。消息定义在 `Hello.pb.h`，RPC 接口在 `Hello.tars.h`。使用 SDK 的 `makefile.tars` 时，确认插件路径和 `protoc` 后可直接运行 `make`。

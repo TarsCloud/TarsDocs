@@ -2,11 +2,11 @@
 
 先按[项目锁或源码版本](versions.md)选择编译器。需要网络调用时，先按[运行说明](demo/README.md)对接一个已知可用的对端。C、C#、Swift、Objective-C 的本地示例不能用来推断已完成跨进程 RPC 互通。Android 在 JVM 验证两个服务对象，在 API 34 模拟器上验证 [APK 调用 Hello](../tarsandroid/quickstart.md)。多语言共享 IDL 时再检查[命名规则](naming.md)和[兼容性](evolution.md)。
 
-所有目标都能从 [Hello.tars](Hello.tars) 生成 User 数据类型。下表按各语言页面中的命令列出编解码、代理和服务端能力。“客户端调用方式”展示生成接口，“示例范围”说明实际执行的路径。旧入口指[兼容命令](migration.md)，迁移前仍需核对参数和 SDK。
+所有目标都能从 [Hello.tars](Hello.tars) 生成 User 数据类型。下表按各语言页面中的命令列出编解码、代理和服务端能力。“客户端调用方式”展示生成接口，“示例范围”说明实际执行的路径。C++ 使用 [tarsc](../tarscpp/tarsc.md)。其他语言的旧入口见[兼容命令](migration.md)。
 
-| 语言 | 编解码 | 客户端调用方式 | 服务端产物 | 旧入口 | 示例范围 |
+| 语言 | 编解码 | 客户端调用方式 | 服务端产物 | 工具入口 | 示例范围 |
 | --- | --- | --- | --- | --- | --- |
-| [C++](cpp.md) | Tars | 同步、回调、Future、协程回调 | 服务基类 | tars2cpp | 双向 RPC、Promise |
+| [C++](cpp.md) | Tars | 同步、回调、Future、协程回调 | 服务基类 | `tarsc --cpp_out=gen` | 双向 RPC、Promise |
 | [Go](go.md) | Tars | 同步、Context | 接口与分发 | tars2go | 双向 RPC、独立工程 |
 | [Java](java.md) | Tars | 同步、回调、CompletableFuture | 接口与分发 | tars2java | 双向 RPC、Promise |
 | [Kotlin](kotlin.md) | Tars | 同步、回调、CompletableFuture、协程 | 接口与分发 | — | 双向 RPC、协程 |

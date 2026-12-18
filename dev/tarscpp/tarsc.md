@@ -1,34 +1,73 @@
-# TarsCpp 使用统一编译器
+# 使用 tarsc 构建 TarsCpp
 
-> 使用下文的锁定工具前，先按[版本选择](../tarsc/versions.md)核对 SDK 或已安装包。只有包含 tarsc.lock 和配套安装脚本的版本才能执行 --resolve。旧版请沿用原构建入口，或单独生成后检查运行库兼容性。
+[安装 SDK](tars-compiler.md) · [C++ 完整示例](../tarsc/cpp.md) · [多文件工程](../tarsc/multi-file.md) · [路由键](../tarsc/routing.md) · [Protobuf](tars-protobuf.md)
 
-只生成头文件时，先跑[独立 C++ 示例](../tarsc/cpp.md)。接入框架构建时，按下文安装项目锁定的宿主机工具，再运行 CMake。运行时染色依赖代理写入 STATUS_GRID_KEY，升级后按[路由键](../tarsc/routing.md)重新生成并编译客户端。
+## 安装宿主机编译器
 
-拆分接口和模型时，给所有入口提供同一组 include 根目录，分别列出需要生成的文件。检查[传递依赖](../tarsc/multi-file.md)的头文件主名，避免两个团队都发布 Types.h。若某个上游 IDL 已改名，更新构建清单和引用后在空目录重新生成。
-
-在 TarsCpp 根目录执行。Windows PowerShell 用户先运行 `.\scripts\install-tarsc.ps1`。
+在 TarsCpp 源码根目录选择 Bash 或 PowerShell 执行对应命令。首次配置 CMake 前，安装脚本按 `tarsc.lock` 选择宿主机版本，默认从 CNB Maven 下载并校验 ZIP 和程序的 SHA-256。`--resolve` 只查找已验证的程序。下面把它加入当前终端的 PATH，后续可直接运行 `tarsc`。
 
 ```bash
 set -e
-unset TARSC_EXECUTABLE TARSC_BIN
 sh scripts/install-tarsc.sh
-export TARSC_EXECUTABLE="$(sh scripts/install-tarsc.sh --resolve)"
+TARSC_EXECUTABLE="$(sh scripts/install-tarsc.sh --resolve)"
+export TARSC_EXECUTABLE
+export PATH="$(dirname "$TARSC_EXECUTABLE"):$PATH"
+tarsc --version
 cmake -P cmake/CheckTarsc.cmake
-cmake -S . -B build-tarsc \
-  -DONLY_LIB=OFF -DTARS_SSL=OFF -DTARS_MYSQL=OFF -DTARS_GZIP=OFF
-cmake --build build-tarsc --target QuickStartDemoClient ProxyServerClient FRAMEWORK-PROTOCOL --parallel 3
 ```
 
-## 兼容与回退
+```powershell
+$ErrorActionPreference = "Stop"
+.\scripts\install-tarsc.ps1
+$env:TARSC_EXECUTABLE = .\scripts\install-tarsc.ps1 -Resolve
+if (!$env:TARSC_EXECUTABLE) { throw "Cannot resolve tarsc" }
+$env:Path = "$(Split-Path $env:TARSC_EXECUTABLE);$env:Path"
+tarsc --version
+cmake -P cmake/CheckTarsc.cmake
+```
 
-- 保留 `tars2cpp` 目标。默认使用 tarsc.lock 锁定的本机程序。`TARSC_BIN` 是兼容变量，与 `TARSC_EXECUTABLE` 指向不同程序时配置失败。显式指定无效路径也会失败。
-- `tars2cpp --with-tars --header=servant --include=idl --dir=gen QueryF.tars` 等价于在同一目录执行 `"$TARSC_EXECUTABLE" --compat=tars2cpp --with-tars --header=servant --include=idl --dir=gen QueryF.tars`。其中 `--header` 为引用的头文件加上 `servant/` 前缀，`--include` 指定 IDL 搜索目录。
-- CMake 使用 `--dependency_out` 跟踪传递引用。修改 EndpointF.tars 后，QueryF.h 会重新生成。旧版 Makefiles 生成器改为跟踪声明目录下的 IDL。
-- 本机安装时保留 `tools/tars2cpp`。移动 SDK 后，从新路径引入 `makefile/tars-tools.cmake` 并重新配置项目。交叉编译时显式提供能在宿主机上运行的程序，目标 SDK 不安装该宿主程序。
-- 取消环境变量后使用 PATH 或共享缓存。回退时请恢复旧发行版并使用新的构建目录。历史项目如需自行指定旧工具，请先确认项目的 CMake 脚本支持该参数。[原生兼容工具](https://github.com/TarsCloud/TarsCpp/blob/master/tools/README.zh.md)从 protoc 随包源码构建。
+离线安装或下载返回 404 时，按锁文件中宿主平台的 `file` 字段准备同批 ZIP，在安装命令后追加 `--assets /path/to/packages` 或 `-Assets C:\packages`。共享缓存默认位于 `~/.tars/versions`，可通过 `TARSC_CACHE_DIR` 指定。若显式设置了 `TARSC_EXECUTABLE`，请确认它是通过锁文件校验的绝对路径。
 
-已测试普通回调、Promise、协程回调和 C++ 示例。需要依赖完整跟踪、特殊参数或二进制兼容性的项目应先验证自己的调用场景。
+## 验证 SDK 构建
 
-在 macOS 和 Linux 上进行临时 SDK 安装测试时，请对安装子目录使用 `DESTDIR` 暂存。旧版 TarsProtocol 还会写入 `~/tarsproto/protocol` 或 `/home/tarsproto/protocol`，仅设置安装前缀无法隔离该操作。
+以下命令启用示例并关闭几个可选依赖。交叉编译时，`TARSC_EXECUTABLE` 指向能在构建主机运行的程序。目标 SDK 不安装宿主机工具。
 
-使用当前 SDK 的原生构建还会安装 tools/tars2node。使用 `tars2node --client Hello.tars` 生成 HelloProxy.js。交叉编译不会安装宿主工具。
+```sh
+cmake -S . -B build-tarsc -DONLY_LIB=OFF -DTARS_MYSQL=OFF -DTARS_SSL=OFF -DTARS_GZIP=OFF
+cmake --build build-tarsc --config Release --parallel 3 --target QuickStartDemoClient ProxyServerClient FRAMEWORK-PROTOCOL
+```
+
+## 生成 C++ 头文件
+
+在包含 `Hello.tars` 的目录执行 `tarsc --cpp_out=gen Hello.tars`。将 `gen` 加入客户端和服务端的头文件搜索路径。对于包含接口的 IDL，`Hello.h` 提供代理、回调和服务基类。
+
+若 `Hello.tars` 通过 `#include "Types.tars"` 引用共享模型，在项目根目录显式列出两个输入。
+
+```cpp
+// idl/Types.tars
+module Demo {
+    struct User { 0 require long id; };
+};
+```
+
+```cpp
+// idl/Hello.tars
+#include "Types.tars"
+module Demo {
+    interface Hello {
+        int find(routekey long id, out User user);
+    };
+};
+```
+
+```sh
+tarsc -I idl --cpp_out=gen/shared idl/Types.tars idl/Hello.tars
+```
+
+输出为 `gen/shared/Types.h` 和 `gen/shared/Hello.h`。`-I` 指定 IDL 搜索目录，`--cpp_opt=header=servant` 会将引用写成 `#include "servant/Types.h"`，此时应按此前缀布置头文件。避免让不同 IDL 生成同名头文件。
+
+TarsCpp 的 CMake 生成规则在 Ninja、CMake 3.20+ 的 Makefiles 和 3.21+ 的 Visual Studio 或 Xcode 下使用 `--dependency_out` 跟踪传递依赖。其他组合会扫描声明目录中的 IDL。自定义构建规则应将引用的 IDL 加入依赖，并为每个需要的头文件声明生成规则。
+
+## 路由键与染色
+
+例如 `int find(routekey long id, out User user);`。同步、异步、Promise 和协程代理都会将 `id` 转成字符串写入请求状态 `STATUS_GRID_KEY`。修改路由键后，重新生成头文件并重新编译客户端，检查服务端染色配置。

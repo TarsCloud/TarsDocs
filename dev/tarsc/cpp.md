@@ -66,7 +66,7 @@ target_sources(client PRIVATE "${gen}/Hello.h")
 target_include_directories(client PRIVATE "${gen}")
 ```
 
-有引用时将依赖 IDL 加入 DEPENDS，并为每个被引用文件也生成头文件。`--cpp_opt=header=servant` 给引用的头文件加 `servant/` 前缀，查找 IDL 用 `-I`。旧项目参见 [tars2cpp 与 SDK 配置](../tarscpp/tarsc.md)。
+有引用时将依赖 IDL 加入 DEPENDS，并为每个被引用文件也生成头文件。`--cpp_opt=header=servant` 给引用的头文件加 `servant/` 前缀，查找 IDL 用 `-I`。SDK 构建参见 [tarsc 与 TarsCpp 配置](../tarscpp/tarsc.md)。
 
 ## 直接运行完整示例
 

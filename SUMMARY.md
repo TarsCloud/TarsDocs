@@ -128,7 +128,7 @@
 
 - [编译](dev/tarscpp/tars-compiler.md)
 - [快速开发入门](dev/tarscpp/tarscpp.md)
-- [TarsCpp 使用统一编译器](dev/tarscpp/tarsc.md)
+- [使用 tarsc 构建 TarsCpp](dev/tarscpp/tarsc.md)
 - [使用指南](dev/tarscpp/tars-guide.md)
 - [开发规范](dev/tarscpp/tars-spec.md)
 - [服务线程说明文档](dev/tarscpp/tars-server-thread.md)
